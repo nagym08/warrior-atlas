@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Atlas — MVP UI mockups v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --s1:#1B1815; --s2:#26221E; --s3:#312C27; --ov:rgba(27,24,21,.92);
+  --bs:#3D3731; --bst:#776C5E;
+  --tx:#F1E9DA; --tx2:#C7BBA8; --tx3:#A29682;
+  --acc:#E2B65C; --focus:#F4D58D; --att:#7CC3A4; --rec:#B9A8E6; --danger:#EE9A84;
+  --serif:"Source Serif 4", Georgia, serif; --sans:Inter, system-ui, -apple-system, sans-serif;
+  --anno:#FF5FA2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0E0C0A;color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* ---------- board chrome ---------- */
+.board-head{max-width:1700px;margin:0 auto;padding:40px 32px 8px}
+.board-head h1{font:600 34px/1.2 var(--serif);margin:6px 0 8px}
+.board-head p{color:var(--tx2);max-width:900px;line-height:1.55;margin:6px 0}
+.board-head a{color:var(--acc)}
+.controls{display:flex;gap:16px;align-items:center;margin:18px 0 0;flex-wrap:wrap;font-size:14px;color:var(--tx2)}
+.controls label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.legend-anno{display:inline-flex;align-items:center;gap:8px}
+.legend-anno i{width:22px;height:12px;border:2px dashed var(--anno);display:inline-block}
+section.group{max-width:1700px;margin:0 auto;padding:24px 32px}
+section.group > h2{font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);border-bottom:1px solid var(--bs);padding-bottom:10px;margin:24px 0 20px}
+.grid{display:grid;gap:36px 32px}
+.grid.d{grid-template-columns:repeat(auto-fill,minmax(794px,1fr))}
+.grid.m{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.fw{display:flex;flex-direction:column;gap:12px}
+.scaler{zoom:.62;cursor:zoom-in;width:max-content}
+.grid.m .scaler{zoom:.74}
+.fw.full .scaler{zoom:1;cursor:zoom-out}
+.fw.full{grid-column:1/-1}
+.cap h3{margin:0 0 4px;font:600 16px var(--sans)}
+.cap h3 span{color:var(--acc);font-weight:600;margin-right:8px}
+.cap ul{margin:4px 0 0;padding-left:18px;color:var(--tx2);font-size:13.5px;line-height:1.55}
+.anno{display:none;position:absolute;border:2px dashed var(--anno);pointer-events:none;z-index:50}
+.anno b{position:absolute;top:-1px;left:-1px;transform:translateY(-100%);background:var(--anno);color:#1a0010;font:600 11px var(--sans);padding:2px 6px;white-space:nowrap}
+.anno.fill{background:rgba(255,95,162,.08)}
+body.show-anno .anno{display:block}
+
+/* ---------- frame + canvas ---------- */
+.frame{position:relative;overflow:hidden;background:#1F1B17;box-shadow:0 0 0 1px #2c2722,0 20px 60px rgba(0,0,0,.5)}
+.frame.d{width:1280px;height:800px;border-radius:10px}
+.frame.m{width:390px;height:844px;border-radius:40px}
+.canvas{position:absolute;inset:0;background:radial-gradient(ellipse 50% 62% at var(--cx,50%) var(--cy,46%),#4A433B 0%,#342E28 48%,#1F1B17 88%)}
+.knight{position:absolute;overflow:visible}
+.floor{position:absolute;height:30px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(8,6,4,.62),rgba(8,6,4,0) 70%)}
+.sil{filter:brightness(0);opacity:.42}
+
+/* ---------- primitives ---------- */
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.eyebrow{font:600 12px/16px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.gilt{color:var(--acc)}
+kbd{font:500 11px var(--sans);border:1px solid var(--bst);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--tx2);background:var(--s2)}
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--bst);border-radius:9px;padding:2px;gap:2px}
+.seg button{all:unset;font:500 13px/1 var(--sans);height:30px;padding:0 10px;border-radius:7px;color:var(--tx2);display:inline-flex;gap:6px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1B1815}
+.seg button[aria-pressed=true] .gl circle{stroke:#1B1815}
+.seg button[aria-pressed=true] .gl .on{fill:#1B1815}
+.btn{all:unset;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:9px;font:600 14px var(--sans);border:1px solid var(--bst);color:var(--tx)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1B1815}
+.ibtn{all:unset;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;color:var(--tx2)}
+.ibtn.b{border:1px solid var(--bs);background:var(--ov)}
+.focusring{outline:2px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 6px #1B1815}
+
+/* ---------- desktop rail ---------- */
+.rail{position:absolute;left:0;top:0;bottom:0;width:280px;background:var(--s1);border-right:1px solid var(--bs);display:flex;flex-direction:column;z-index:5}
+.brand{padding:22px 20px 16px;border-bottom:1px solid var(--bs)}
+.display{font:600 28px/34px var(--serif);margin:6px 0 2px}
+.sub{font-size:13px;color:var(--tx2)}
+.rail-head{display:flex;align-items:center;gap:8px;padding:14px 10px 6px 20px}
+.rail-head .eyebrow{flex:1}
+.tree{list-style:none;margin:0;padding:0 8px 12px;flex:1;overflow:hidden}
+.grp{display:flex;align-items:center;gap:8px;padding:8px 12px 3px;color:var(--tx3);font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.grp .ico{width:16px;height:16px}
+.grp .ct{margin-left:auto;letter-spacing:0;font-weight:500}
+.row{position:relative;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px 0 16px;border-radius:8px;font:500 15px var(--sans);color:var(--tx)}
+.row .num{width:20px;height:20px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.row.hov{background:var(--s3)}
+.row.foc{outline:2px solid var(--focus);outline-offset:-2px;background:var(--s3)}
+.row.sel{background:#2F2819}
+.row.sel::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc)}
+.row.hid .nm{color:var(--tx3)}
+.row .tag{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--tx3);white-space:nowrap}
+.row .tag .ico{width:14px;height:14px}
+.row .tag.selt{color:var(--acc)}
+.search{margin:2px 12px 6px 16px;display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 10px;border:1px solid var(--bst);border-radius:9px;background:var(--s2);color:var(--tx3);font-size:14px}
+.search .ph{flex:1}
+.search .q{flex:1;color:var(--tx);display:inline-flex;align-items:center}
+.search .caret{display:inline-block;width:1.5px;height:16px;background:var(--focus);margin-left:2px}
+.search .cnt{font-size:12px;color:var(--tx3)}
+.search.act{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.search .ico{width:16px;height:16px}
+mark{background:none;color:var(--acc);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.rail-foot{border-top:1px solid var(--bs);padding:12px 20px;display:flex;gap:14px;align-items:center;font-size:12px;color:var(--tx3)}
+.rail.col{width:64px;align-items:center}
+.rail.col .mono{margin:18px 0 14px;width:40px;height:40px;border-radius:10px;background:#2F2819;border:1px solid var(--acc);color:var(--acc);font:600 15px var(--serif);display:flex;align-items:center;justify-content:center}
+.zbtn{position:relative;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--tx2);margin:4px 0}
+.zbtn .ico{width:22px;height:22px}
+.zbtn .badge{position:absolute;right:2px;top:2px;min-width:16px;height:16px;border-radius:8px;background:var(--s3);border:1px solid var(--bst);color:var(--tx2);font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+/* ---------- desktop panel ---------- */
+.panel{position:absolute;right:0;top:0;bottom:0;width:400px;background:var(--s1);border-left:1px solid var(--bs);z-index:5;overflow:hidden}
+.panel .in{padding:18px 24px 40px}
+.panel::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(transparent,var(--s1));pointer-events:none}
+.ptop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ptop .eyebrow{display:inline-flex;align-items:center;gap:8px;flex:1}
+.ptitle{font:600 28px/34px var(--serif);margin:2px 0 2px}
+.alt{font-size:13px;color:var(--tx3);font-style:italic}
+.evline{display:flex;gap:12px;align-items:center;margin:12px 0 14px;font-size:13px;color:var(--tx2);flex-wrap:wrap}
+.evline .a{color:var(--att);display:inline-flex;gap:5px;align-items:center}
+.evline .r{color:var(--rec);display:inline-flex;gap:5px;align-items:center}
+.evline u{color:var(--tx2);text-underline-offset:3px;text-decoration-color:var(--bst)}
+.actions{display:flex;gap:8px;margin-bottom:18px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--acc);border:1px solid #6b5630;background:#2F2819;border-radius:999px;padding:3px 10px;margin-left:auto}
+.summary{font:400 17px/27px var(--serif);color:var(--tx);margin:0 0 18px}
+.sec{border-top:1px solid var(--bs);padding-top:14px;margin-top:16px}
+.sec h4{margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.claims{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.claim{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:2px 0 2px 10px;border-left:2px solid var(--att)}
+.claim.rec{border-left:2px dashed var(--rec)}
+.claim p{margin:0;font:400 16px/25px var(--serif)}
+.claim .basis{font:400 13px/18px var(--sans);color:var(--tx3);margin-top:3px}
+.claim .mk{padding-top:5px}
+.cite{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:4px;background:var(--s3);color:var(--att);font:600 11px var(--sans);margin-left:3px;vertical-align:2px;padding:0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips span{font-size:12px;border:1px solid var(--bs);border-radius:999px;padding:4px 10px;color:var(--tx2)}
+.stack{display:flex;flex-direction:column;gap:6px}
+.stack div{display:flex;align-items:center;gap:10px;border:1px solid var(--bs);border-radius:8px;height:38px;padding:0 12px;font:500 14px var(--sans);color:var(--tx2)}
+.stack div.here{border-color:var(--acc);color:var(--tx);background:#2F2819}
+.stack div .yh{margin-left:auto;font-size:12px;color:var(--acc)}
+.meters{display:grid;grid-template-columns:96px 1fr 92px;gap:8px 10px;align-items:center;font-size:13px}
+.meters .bar{display:flex;gap:3px}
+.meters .bar i{flex:1;height:8px;border-radius:2px;background:var(--s3);border:1px solid var(--bs)}
+.meters .bar i.f{background:var(--tx2);border-color:var(--tx2)}
+.meters .v{color:var(--tx2)}
+.src{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--bs);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.src .n{color:var(--att);font-weight:600;min-width:16px}
+.src .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+
+/* ---------- overlays on canvas ---------- */
+.toolbar{position:absolute;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;background:var(--ov);border:1px solid var(--bs);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:6;white-space:nowrap}
+.tbtn{all:unset;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;font:500 14px var(--sans);color:var(--tx)}
+.tbtn.on{background:var(--acc);color:#1B1815}
+.tsep{width:1px;height:24px;background:var(--bs)}
+.tlbl{font-size:12px;color:var(--tx3);padding:0 2px 0 6px}
+.toolbar .seg{border-radius:999px;border-color:var(--bs)}
+.toolbar .seg button{border-radius:999px;height:32px;padding:0 12px}
+.toolbar.dis{opacity:.45}
+.tr{position:absolute;top:16px;display:flex;gap:8px;z-index:6}
+.tr .btn{background:var(--ov);border-color:var(--bs);height:40px;font-weight:500}
+.chip{position:absolute;background:var(--ov);border:1px solid var(--bs);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);z-index:6}
+.hint{display:flex;gap:12px;align-items:center;width:max-content;white-space:nowrap}
+.hint .ico{width:26px;height:26px;color:var(--acc)}
+.hint small{display:block;color:var(--tx3);font-size:12px;margin-top:2px}
+.hovlbl{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:500}
+.hovlbl small{color:var(--tx3);font-weight:400}
+.toast{display:flex;gap:14px;align-items:center;transform:translateX(-50%)}
+.toast a{color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.inspchip{display:flex;align-items:center;gap:10px;transform:translateX(-50%);padding:6px 6px 6px 14px}
+.inspchip .btn{height:34px;padding:0 12px}
+.loadcard{width:380px;transform:translateX(-50%);padding:16px 18px}
+.prog{height:6px;border-radius:3px;background:var(--s3);margin:10px 0 8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.sr-live{position:absolute;z-index:60;font:500 11px var(--sans);color:#1a0010;background:var(--anno);padding:3px 7px;border-radius:3px;display:none}
+body.show-anno .sr-live{display:block}
+
+/* ---------- mobile ---------- */
+.sbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font:600 15px var(--sans);z-index:7}
+.mhead{position:absolute;top:50px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
+.mhead .chip{position:static;padding:8px 12px;border-radius:12px}
+.mhead .t{font:600 17px/22px var(--serif)}
+.mhead .t span{font:400 13px var(--sans);color:var(--tx2)}
+.mhead .ibtn{width:44px;height:44px}
+.mtb{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:6}
+.mtb .p{display:flex;align-items:center;gap:4px;padding:4px;background:var(--ov);border:1px solid var(--bs);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.mtb .tbtn{height:40px;padding:0 12px;font-size:14px}
+.mtb .seg{border-radius:999px;border-color:var(--bs)}
+.mtb .seg button{height:36px;border-radius:999px;padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:18px 18px 0 0;border-top:1px solid var(--bs);box-shadow:0 -10px 30px rgba(0,0,0,.45);z-index:7;overflow:hidden}
+.sheet::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--s1));pointer-events:none}
+.handle{height:22px;display:flex;align-items:center;justify-content:center}
+.handle i{width:40px;height:5px;border-radius:3px;background:#5E564C}
+.tabs{display:flex;gap:4px;margin:0 16px 10px;background:var(--s2);border-radius:11px;padding:3px}
+.tabs button{all:unset;flex:1;text-align:center;height:38px;line-height:38px;border-radius:9px;font:600 14px var(--sans);color:var(--tx2)}
+.tabs button[aria-selected=true]{background:var(--s3);color:var(--tx);box-shadow:inset 0 0 0 1px var(--bst)}
+.tabs button[disabled]{color:#6c6255}
+.sin{padding:0 16px}
+.peekmsg{font-size:14px;color:var(--tx2);display:flex;gap:10px;align-items:center}
+.m .row{height:48px;font-size:16px}
+.m .grp{padding:12px 12px 4px}
+.m .ptitle{font-size:24px;line-height:30px}
+.m .summary{font-size:16px;line-height:25px}
+.m .claim p{font-size:16px}
+.mpeek{display:flex;align-items:center;gap:12px}
+.mpeek .ptitle{margin:0}
+.mpeek .btn{margin-left:auto}
+
+/* ---------- tokens section ---------- */
+.tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.sw{border:1px solid var(--bs);border-radius:10px;overflow:hidden;font-size:12px}
+.sw i{display:block;height:64px}
+.sw div{padding:8px 10px;line-height:1.5;background:var(--s1)}
+.sw b{display:block;font-size:13px}
+.sw span{color:var(--tx3)}
+.typespec{display:grid;grid-template-columns:200px 1fr;gap:14px 24px;align-items:baseline;background:var(--s1);border:1px solid var(--bs);border-radius:12px;padding:24px}
+.typespec .l{font-size:12px;color:var(--tx3)}
+.comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{background:var(--s1);border:1px solid var(--bs);border-radius:12px;padding:18px}
+.card > .eyebrow{display:block;margin-bottom:12px}
+</style>
+</head>
+<body class="show-anno">
+
+<div class="board-head">
+  <div class="eyebrow gilt">Warrior Atlas · Interactive Warriors Explorer</div>
+  <h1>MVP UI mockups — v0.1</h1>
+  <p>Visual companion to <a href="../ui-design-spec.md">ui-design-spec.md</a>. Every state from handover §7, for desktop (1280×800) and mobile (390×844). The knight is a <b>flat stand-in</b> for the 3D model. Content and citations are <b>sample text</b> and still need a historian to check them.</p>
+  <p>Click a frame to see it at 100%. Pink dashed boxes mark the 3D <b>safe zones</b> and reserved areas; pink tags show screen-reader announcements. Neither is part of the UI.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="annoToggle" checked> Show annotations (safe zones, live-region text)</label>
+    <span class="legend-anno"><i></i> annotation</span>
+  </div>
+</div>
+
+<section class="group"><h2>Desktop · 1280 × 800</h2><div class="grid d" id="desk"></div></section>
+<section class="group"><h2>Mobile · 390 × 844</h2><div class="grid m" id="mob"></div></section>
+<section class="group"><h2>Design tokens &amp; core components</h2><div id="tokens"></div></section>
+
+<script>
+/* =========================================================
+   1. Knight artwork (schematic stand-in for the GLB)
+   ========================================================= */
+const C = {skin:'#C9A184', tunic:'#8C8273', hose:'#7A7064', shoe:'#3A2F25', azure:'#2F4E86', or:'#D9B04A', vert:'#2F6B3F', gules:'#B3322B', brass:'#C9A24A', leather:'#6B4A2E', dark:'#120F0C'};
+const sh = (d, fill, extra='') => `<path d="${d}" fill="${fill}" ${extra}/><path d="${d}" fill="url(#shade)"/>`;
+const SURCOAT_D = "M73 79 L127 79 L135 122 L143 294 L104 294 L100 258 L96 294 L57 294 L65 122 Z";
+const SHIELD_D  = "M6 204 L64 204 L64 254 Q64 312 35 340 Q6 312 6 254 Z";
+const SHAPES = {
+  body: `
+    ${sh("M72 80 L128 80 L132 182 L68 182 Z", C.tunic)}
+    ${sh("M70 82 L52 92 L46 202 L58 204 L64 110 Z", C.tunic)}
+    ${sh("M130 82 L148 92 L154 202 L142 204 L136 110 Z", C.tunic)}
+    <circle cx="52" cy="208" r="6" fill="${C.skin}"/><circle cx="148" cy="208" r="6" fill="${C.skin}"/>
+    <rect x="93" y="56" width="14" height="16" fill="#B8906F"/>
+    <ellipse cx="100" cy="46" rx="14" ry="17" fill="${C.skin}"/>
+    <path d="M86 40 Q88 26 100 27 Q112 26 114 40 Q108 33 100 33 Q92 33 86 40Z" fill="#4A3626"/>`,
+  hose: `
+    ${sh("M76 178 L98 178 L97 390 L79 390 Z", C.hose)}
+    ${sh("M102 178 L124 178 L121 390 L103 390 Z", C.hose)}
+    <path d="M72 386 L98 386 L98 398 L68 398 Z" fill="${C.shoe}"/>
+    <path d="M102 386 L128 386 L132 398 L102 398 Z" fill="${C.shoe}"/>`,
+  gambeson: `
+    ${sh("M69 80 L131 80 L149 90 L156 198 L143 200 L137 112 L136 243 L64 243 L63 112 L57 200 L44 198 L51 90 Z", "url(#quilt)", 'stroke="#A8987A" stroke-width=".8"')}
+    <path d="M88 80 Q100 92 112 80" fill="none" stroke="#A8987A" stroke-width="1.2"/>`,
+  chausses: `
+    ${sh("M75 234 L99 234 L98 386 L99 398 L67 398 L69 389 L77 384 Z", "url(#mail)", 'stroke="#3d4146" stroke-width=".6"')}
+    ${sh("M101 234 L125 234 L123 384 L131 389 L133 398 L101 398 L102 386 Z", "url(#mail)", 'stroke="#3d4146" stroke-width=".6"')}
+    <rect x="75" y="300" width="24" height="4" fill="${C.leather}"/><rect x="101" y="300" width="24" height="4" fill="${C.leather}"/>`,
+  hauberk: `
+    ${sh("M67 77 L133 77 L153 88 L161 212 L143 214 L139 114 L140 265 L103 265 L100 247 L97 265 L60 265 L61 114 L57 214 L39 212 L47 88 Z", "url(#mail)", 'stroke="#3d4146" stroke-width=".8"')}`,
+  cap: `
+    <path d="M85 44 Q85 25 100 25 Q115 25 115 44 L115 52 Q100 49 85 52 Z" fill="#E6DCC8" stroke="#B9AB90" stroke-width=".8"/>
+    <path d="M100 25 L100 50 M86 52 L88 66 M114 52 L112 66" stroke="#B9AB90" stroke-width="1" fill="none"/>`,
+  coif: `
+    ${sh("M76 54 Q76 21 100 20 Q124 21 124 54 L127 86 L73 86 Z", "url(#mail)", 'stroke="#3d4146" stroke-width=".8"')}
+    <ellipse cx="100" cy="49" rx="11" ry="13.5" fill="${C.skin}" stroke="#3d4146" stroke-width="1.2"/>
+    <path d="M94 47 h3 M103 47 h3" stroke="#4A3626" stroke-width="1.2"/>`,
+  surcoat: `
+    <path d="${SURCOAT_D}" fill="${C.or}" stroke="#5a4a1c" stroke-width=".8"/>
+    <g clip-path="url(#c-surcoat)"><rect x="100" y="79" width="45" height="216" fill="${C.vert}"/></g>
+    <use href="#lion" color="${C.gules}" transform="translate(84 98) scale(3.2)"/>
+    <path d="${SURCOAT_D}" fill="url(#shade)"/>
+    <path d="M90 79 Q100 88 110 79" fill="#3a3120"/>`,
+  sword: `
+    <path d="M63 171 L137 171 L137 178 L63 178 Z" fill="${C.leather}" stroke="#4a321f" stroke-width=".6"/>
+    <rect x="96" y="169.5" width="8" height="10" fill="none" stroke="${C.brass}" stroke-width="1.4"/>
+    <g transform="rotate(-14 134 176)">
+      <rect x="130" y="178" width="9" height="152" rx="3" fill="#3E2A1C"/>
+      <rect x="129.5" y="184" width="10" height="5" fill="${C.brass}"/>
+      <path d="M130 318 L139 318 L136.5 332 L132.5 332 Z" fill="${C.brass}"/>
+      <rect x="119" y="171" width="31" height="4.5" rx="1.5" fill="url(#steel)"/>
+      <rect x="132" y="146" width="5" height="25" rx="1.5" fill="#5a3b24"/>
+      <circle cx="134.5" cy="141" r="5.5" fill="url(#steel)" stroke="#3a3e43" stroke-width=".6"/>
+    </g>`,
+  helm: `
+    <path d="M78 15 L122 15 L124 73 Q100 80 76 73 Z" fill="url(#steel)" stroke="#3a3e43" stroke-width="1"/>
+    <path d="M78 15 L122 15" stroke="#E2E6EA" stroke-width="1.2"/>
+    <rect x="80" y="37" width="17" height="4.5" rx="1" fill="${C.dark}"/><rect x="103" y="37" width="17" height="4.5" rx="1" fill="${C.dark}"/>
+    <rect x="98.3" y="41.5" width="3.4" height="36" fill="${C.brass}"/><rect x="77" y="43.5" width="46" height="3" fill="${C.brass}"/>
+    <g fill="${C.dark}">${[108,112,116].map(x=>`<circle cx="${x}" cy="56" r="1"/><circle cx="${x}" cy="61" r="1"/>`).join('')}</g>`,
+  shield: `
+    <path d="${SHIELD_D}" fill="${C.or}"/>
+    <g clip-path="url(#c-shield)"><rect x="35" y="204" width="30" height="140" fill="${C.vert}"/></g>
+    <use href="#lion" color="${C.gules}" transform="translate(17 222) scale(3.6)"/>
+    <path d="${SHIELD_D}" fill="url(#shade)"/>
+    <path d="${SHIELD_D}" fill="none" stroke="#8a6d3b" stroke-width="2"/>`
+};
+const ORDER = ['body','hose','gambeson','chausses','hauberk','cap','coif','surcoat','sword','helm','shield'];
+
+const PIECES = {
+  helm:    {alt:['heaume'], name:'Great helm',     zone:'head',  depth:0, bbox:[72,11,56,73],   ex:[270,-45], lbl:[375,50]},
+  coif:    {name:'Mail coif',      zone:'head',  depth:1, bbox:[70,16,60,74],   ex:[195,-35], lbl:[295,68]},
+  cap:     {name:'Arming cap',     zone:'head',  depth:2, bbox:[82,22,36,46],   ex:[120,-20], lbl:[214,58]},
+  surcoat: {alt:['cyclas','coat armour'], name:'Surcoat',        zone:'torso', depth:0, bbox:[54,76,92,221],  ex:[405,40],  lbl:[505,356]},
+  hauberk: {name:'Mail hauberk',   zone:'torso', depth:1, bbox:[36,74,128,194], ex:[280,40],  lbl:[380,324]},
+  gambeson:{alt:['aketon','wambais'], name:'Gambeson',       zone:'torso', depth:2, bbox:[40,76,120,170], ex:[145,40],  lbl:[245,302]},
+  chausses:{name:'Mail chausses',  zone:'legs',  depth:1, bbox:[64,230,72,170], ex:[-125,20], lbl:[-25,436]},
+  hose:    {name:'Hose & padding', zone:'legs',  depth:2, bbox:[66,176,68,224], ex:[0,0]},
+  shield:  {name:'Shield',         zone:'held',  depth:0, bbox:[2,200,66,144],  ex:[-255,-40],lbl:[-220,318]},
+  sword:   {name:'Sword & belt',   zone:'held',  depth:0, bbox:[60,134,115,205],ex:[-185,-90],lbl:[-70,28]},
+};
+const ZONES = [
+  {id:'head', label:'Head', ico:'head'}, {id:'torso', label:'Torso', ico:'torso'},
+  {id:'legs', label:'Legs', ico:'legs'}, {id:'held', label:'Held & worn', ico:'held'}];
+const LIST_ORDER = ['helm','coif','cap','surcoat','hauberk','gambeson','chausses','hose','shield','sword'];
+const EXVB = [-275,-62,850,512];
+const LAYERS = ['Outer','Middle','Inner'];
+
+function defs(){
+  return `<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+    <pattern id="mail" width="4" height="3.4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3.4" fill="#5B6067"/>
+      <circle cx="2" cy="1.7" r="1.35" fill="none" stroke="#B5BBC1" stroke-width=".65"/>
+      <circle cx="0" cy="0" r="1.35" fill="none" stroke="#8F959C" stroke-width=".5"/>
+      <circle cx="4" cy="0" r="1.35" fill="none" stroke="#8F959C" stroke-width=".5"/>
+      <circle cx="0" cy="3.4" r="1.35" fill="none" stroke="#8F959C" stroke-width=".5"/>
+      <circle cx="4" cy="3.4" r="1.35" fill="none" stroke="#8F959C" stroke-width=".5"/>
+    </pattern>
+    <pattern id="quilt" width="7" height="400" patternUnits="userSpaceOnUse">
+      <rect width="7" height="400" fill="#D8CBB0"/><rect x="6" width="1" height="400" fill="#B4A485"/>
+    </pattern>
+    <linearGradient id="steel" x1="0" x2="1">
+      <stop offset="0" stop-color="#4E535A"/><stop offset=".3" stop-color="#C9CED3"/>
+      <stop offset=".55" stop-color="#8A9097"/><stop offset="1" stop-color="#3E4247"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" x2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".32" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </linearGradient>
+    <clipPath id="c-surcoat"><path d="${SURCOAT_D}"/></clipPath>
+    <clipPath id="c-shield"><path d="${SHIELD_D}"/></clipPath>
+    <g id="lion"><path fill="currentColor" d="M2.2 .6 4.4 0l.8 1.6-.6 1.2 1.8.8 1.2-1.8 1 .8-.8 3 1 3 1 4h-2l-.9-3-1.9.6-.8 2.4h-2l.8-3.4-.8-3-2-.8.6-1.4 2 .8.2-1.8-1.4-.8z"/><path d="M8 6.5Q10.6 5.5 9.8 2.6" fill="none" stroke="currentColor" stroke-width=".8"/></g>
+    ${['sel:#E2B65C:1.8','selthin:#E2B65C:.9','hov:#F6EEDD:1.5'].map(s=>{const [n,c,r]=s.split(':');return `
+    <filter id="f-${n}" x="-25%" y="-15%" width="150%" height="130%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/>
+      <feFlood flood-color="${c}"/><feComposite in2="d" operator="in" result="o"/>
+      <feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>`}).join('')}
+    <filter id="f-xray" x="-25%" y="-15%" width="150%" height="130%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="d"/>
+      <feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/>
+      <feFlood flood-color="#F6EEDD" flood-opacity=".85"/><feComposite in2="ring" operator="in"/>
+    </filter>
+    ${Object.entries(SHAPES).map(([k,v])=>`<g id="p-${k}">${v}</g>`).join('')}
+  </defs></svg>`;
+}
+
+function svgGlyph(depth, cx, cy, r, n=3){
+  let s='';
+  for(let i=0;i<n-1;i++){
+    const rr = r*(1 - i/(n-0.6));
+    s+=`<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(2)}" fill="none" stroke="${i===depth?'#E2B65C':'#776C5E'}" stroke-width="${i===depth? r*.28 : r*.16}"/>`;
+  }
+  s+= depth===n-1 ? `<circle cx="${cx}" cy="${cy}" r="${(r*.3).toFixed(2)}" fill="#E2B65C"/>` : `<circle cx="${cx}" cy="${cy}" r="${(r*.22).toFixed(2)}" fill="none" stroke="#776C5E" stroke-width="${r*.14}"/>`;
+  return s;
+}
+function glyph(depth, size=16, n=3){
+  // HTML glyph: concentric rings, piece's ring highlighted (works for any n layers)
+  let s=`<svg class="gl" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true" style="flex:none">`;
+  for(let i=0;i<n-1;i++){
+    const rr = 7*(1 - i/(n-0.6));
+    s+=`<circle cx="8" cy="8" r="${rr.toFixed(2)}" fill="none" stroke="${i===depth?'#E2B65C':'#6B6156'}" stroke-width="${i===depth?2.3:.9}"/>`;
+  }
+  s+= depth===n-1 ? `<circle class="on" cx="8" cy="8" r="2.2" fill="#E2B65C" stroke="none"/>` : `<circle cx="8" cy="8" r="1.5" fill="none" stroke="#776C5E" stroke-width="1"/>`;
+  return s+'</svg>';
+}
+
+/** Render the knight as an absolutely-positioned SVG. */
+function knight(o={}){
+  const {layout='assembled', hide=[], ghost=[], dim=0, sel=null, hov=null, xray=null, labels=null, fs=11,
+         left=0, top=0, h=null, w=null, cls=''} = o;
+  let vb = layout==='exploded' ? EXVB : [0,0,200,400];
+  const ar = vb[2]/vb[3];
+  const W = w ?? h*ar, H = h ?? w/ar;
+  let s = `<svg class="knight ${cls}" viewBox="${vb.join(' ')}" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px" aria-hidden="true">`;
+  if(layout==='exploded'){
+    for(const [id,p] of Object.entries(PIECES)){
+      if(!p.ex[0] && !p.ex[1]) continue;
+      const cx=p.bbox[0]+p.bbox[2]/2, cy=p.bbox[1]+p.bbox[3]/2;
+      const op = dim && id!==sel ? .35 : .7;
+      s+=`<g opacity="${op}"><line x1="${cx}" y1="${cy}" x2="${cx+p.ex[0]}" y2="${cy+p.ex[1]}" stroke="#776C5E" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${cy}" r="2" fill="#776C5E"/></g>`;
+    }
+  }
+  for(const id of ORDER){
+    if(hide.includes(id)) continue;
+    const p = PIECES[id];
+    const [dx,dy] = (layout==='exploded' && p) ? p.ex : [0,0];
+    const isG = ghost.includes(id);
+    const op = isG ? .13 : (dim && id!==sel ? (1-dim) : 1);
+    const f = isG ? '' : sel===id ? 'url(#f-sel)' : [].concat(hov||[]).includes(id) ? 'url(#f-hov)' : '';
+    s+=`<use href="#p-${id}" transform="translate(${dx} ${dy})" opacity="${op}" ${f?`filter="${f}"`:''}/>`;
+  }
+  [].concat(xray||[]).forEach(x=>{ s+=`<use href="#p-${x}" filter="url(#f-xray)"/>`; });
+  if(layout==='exploded' && labels){
+    for(const [id,p] of Object.entries(PIECES)){
+      if(!p.lbl) continue;
+      if(labels!=='all' && !labels.includes(id)) continue;
+      const [lx,ly]=p.lbl, t=p.name, wch=t.length*fs*.56+fs*2.9, hh=fs*1.8, isSel=id===sel;
+      const x=lx-wch/2, y=ly-hh/2;
+      s+=`<g opacity="${dim && !isSel ? .6 : 1}"><rect x="${x}" y="${y}" width="${wch}" height="${hh}" rx="${fs*.4}" fill="#1B1815" fill-opacity=".94" stroke="${isSel?'#E2B65C':'#3D3731'}" stroke-width="${isSel?1.4:.8}"/>
+        ${svgGlyph(p.depth, x+fs*1.05, ly, fs*.5)}
+        <text x="${x+fs*1.95}" y="${ly+fs*.36}" font-family="Inter,system-ui,sans-serif" font-size="${fs}" font-weight="500" fill="#F1E9DA">${t}</text></g>`;
+    }
+  }
+  return s+'</svg>';
+}
+/** A single piece, cropped to its bbox (inspect view). */
+function piece(id, {left, top, h, sel=true}){
+  const b = PIECES[id].bbox, pad=8;
+  const vb=[b[0]-pad,b[1]-pad,b[2]+pad*2,b[3]+pad*2];
+  const W = h*vb[2]/vb[3];
+  return `<svg class="knight" viewBox="${vb.join(' ')}" style="left:${left}px;top:${top}px;width:${W}px;height:${h}px" aria-hidden="true"><use href="#p-${id}" ${sel?'filter="url(#f-selthin)"':''}/></svg>`;
+}
+const floor = (cx, y, w) => `<div class="floor" style="left:${cx-w/2}px;top:${y-15}px;width:${w}px"></div>`;
+
+/* =========================================================
+   2. Icons
+   ========================================================= */
+const I = {
+  explode:'<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/>',
+  reassemble:'<path d="M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6"/>',
+  reset:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  inspect:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.5M12 17h.01"/>',
+  book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24"/><path d="M8 7h8"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.6 0 3.1-.4 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  rotate:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 15.5a1.6 1.6 0 0 1 2.4-2l2.6 2"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  chevL:'<path d="M15 18l-6-6 6-6"/>', chevR:'<path d="M9 18l6-6-6-6"/>', chevD:'<path d="M6 9l6 6 6-6"/>', chevU:'<path d="M6 15l6-6 6 6"/>',
+  dblL:'<path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>', dblR:'<path d="M13 17l5-5-5-5M6 17l5-5-5-5"/>',
+  head:'<path d="M6 4h12v12c-3 2.5-9 2.5-12 0z"/><path d="M7 9h4M13 9h4M12 4v14"/>',
+  torso:'<path d="M8 3 4 6l1 6 2-1v10h10V11l2 1 1-6-4-3c-1 2-2.5 3-4 3S9 5 8 3z"/>',
+  legs:'<path d="M7 3h10l-1 18h-3l-1-11-1 11H8z"/>',
+  held:'<path d="M5 4h14v6c0 6-4 9-7 11-3-2-7-5-7-11z"/><path d="M12 4v17M5 9h14"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/>',
+};
+const ico = (n, st='') => `<svg class="ico" viewBox="0 0 24 24" style="${st}" aria-hidden="true">${I[n]}</svg>`;
+const diamond = (att, s=12) => att
+  ? `<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.2 6 6 11.2.8 6z" fill="#7CC3A4"/></svg>`
+  : `<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 10.5 6 6 10.5 1.5 6z" fill="none" stroke="#B9A8E6" stroke-width="1.4" stroke-dasharray="2.2 1.3"/></svg>`;
+
+/* =========================================================
+   3. Sample content (to be verified by historian)
+   ========================================================= */
+const SRC = {
+  1:['Manuscript','Matthew Paris, Chronica Majora, c. 1240–53','Parker Library, Corpus Christi College, Cambridge, MS 16'],
+  2:['Artifact','Great helm from Dargen, 13th c.','Deutsches Historisches Museum, Berlin'],
+  3:['Effigy','Effigy attributed to William Marshal, c. 1230s','Temple Church, London (damaged 1941)'],
+  4:['Scholarship','Blair, C. European Armour c.1066–c.1700 (1958)','Batsford, London'],
+  5:['Text','Assize of Arms, 1181','English royal ordinance'],
+  6:['Text','L’Histoire de Guillaume le Maréchal, c. 1226','Verse biography of William Marshal'],
+};
+const CONTENT = {
+  helm:{eyebrow:'Head · Outer layer', depth:0, title:'Great helm', alt:'Also: heaume', ev:[3,3,5],
+    summary:'A fully enclosed iron helmet worn over the mail coif. It was the best head protection a knight of William Marshal’s day had, and it cut him off from what was happening around him.',
+    purpose:[{a:1,t:'Gave the face and skull plate protection over the mail coif against cuts, thrusts and lance strikes.',c:[1,2]},
+             {a:1,t:'The eye slits stayed a weak point: at Lincoln in 1217 the Count of Perche was killed by a thrust through his helm’s sight.',c:[1,6]},
+             {a:0,t:'Probably put on only just before fighting, because it narrowed vision and made breathing and hearing harder.',b:'Based on later accounts and modern reconstructions.'}],
+    construction:[{a:1,t:'Riveted iron plates form a flat-topped cylinder with eye slits and breathing holes.',c:[2,4]},
+             {a:0,t:'Worn over a padded arming cap and the coif; original linings rarely survive.',b:'Inferred from later surviving helms.'}],
+    materials:['Iron plate','Iron rivets','Brass reinforcement','Padded lining'],
+    stack:[['Great helm',0,1],['Mail coif',1],['Arming cap',2]],
+    trade:[['Protection',5,'Very high'],['Weight',4,'Heavy'],['Visibility',1,'Very limited'],['Ventilation',1,'Poor']],
+    sources:[1,6,2,4]},
+  gambeson:{eyebrow:'Torso · Inner layer', depth:2, title:'Gambeson', alt:'Also: aketon, wambais', ev:[1,2,1],
+    summary:'A quilted, padded coat worn beneath the mail. The mail stopped the blade’s edge. The padding absorbed the force of the blow.',
+    purpose:[{a:1,t:'Padded garments worn under mail are named in period sources, such as the “wambais” of the English Assize of Arms.',c:[5]},
+             {a:0,t:'Spread the force of blunt impacts that mail rings alone would pass straight to the body.',b:'Based on modern impact testing.'}],
+    construction:[{a:0,t:'Layers of linen quilted in vertical channels, possibly stuffed with wool or cotton.',b:'Few 13th-century examples survive; based on art and later garments.'}],
+    materials:['Linen','Wool / cotton wadding'], stack:[['Surcoat',0],['Mail hauberk',1],['Gambeson',2,1]],
+    trade:[['Protection',3,'Moderate'],['Heat',5,'Very hot'],['Mobility',4,'Good'],['Cost',2,'Low']], sources:[5]},
+  surcoat:{eyebrow:'Torso · Outer layer', depth:0, title:'Surcoat', alt:'Also: cyclas, coat armour', ev:[1,1,2],
+    summary:'A sleeveless cloth over-garment worn over the hauberk. It showed the knight’s coat of arms so others could recognise him.',
+    purpose:[{a:1,t:'Surcoats showing heraldic arms appear on seals, on effigies and in Matthew Paris’s chronicle.',c:[1,3]},
+             {a:0,t:'May also have kept the sun off the mail.',b:'Often suggested, but not stated in 13th-century sources.'}],
+    construction:[], materials:['Wool or linen','Dyed / appliquéd arms'], stack:[['Surcoat',0,1],['Mail hauberk',1],['Gambeson',2]],
+    trade:[['Protection',1,'Minimal'],['Weight',1,'Light'],['Visibility',5,'Identification']], sources:[1,3]},
+};
+
+/* =========================================================
+   4. UI components
+   ========================================================= */
+function rail({sel=null, hov=null, foc=null, hidden=[], auto=[], collapsed=false, groupBy='zone', q=''}={}){
+  if(collapsed){
+    const counts={head:0,torso:0,legs:0,held:0}; hidden.forEach(id=>counts[PIECES[id].zone]++);
+    return `<aside class="rail col" aria-label="Equipment (collapsed)">
+      <div class="mono">WA</div>
+      <div class="zbtn" title="Search equipment (/)">${ico('search')}</div>
+      ${ZONES.map(z=>`<div class="zbtn" title="${z.label}">${ico(z.ico)}${counts[z.id]?`<span class="badge">${counts[z.id]}</span>`:''}</div>`).join('')}
+      <div style="flex:1"></div>
+      <div class="zbtn">${ico('dblR')}</div><div style="height:12px"></div></aside>`;
+  }
+  const zoneLabel = id => ZONES.find(z=>z.id===PIECES[id].zone).label;
+  const groups = groupBy==='layer'
+    ? LAYERS.map((l,i)=>({label:`${l} layer`, icon:glyph(i,16), ids:LIST_ORDER.filter(id=>PIECES[id].depth===i)}))
+    : ZONES.map(z=>({label:z.label, icon:ico(z.ico), ids:LIST_ORDER.filter(id=>PIECES[id].zone===z.id)}));
+  const ql = q.toLowerCase();
+  const hit = id => !ql || PIECES[id].name.toLowerCase().includes(ql) || (PIECES[id].alt||[]).some(a=>a.includes(ql));
+  const hl = t => ql ? t.replace(new RegExp('('+ql+')','ig'),'<mark>$1</mark>') : t;
+  let nres=0;
+  const rows = groups.map(g=>{
+    const ids = g.ids.filter(hit); nres+=ids.length;
+    if(!ids.length) return '';
+    return `<li><div class="grp">${g.icon}${g.label}<span class="ct">${ids.length}</span></div>
+      <ul style="list-style:none;margin:0;padding:0">${ids.map(id=>{
+        const p=PIECES[id];
+        const c=[id===sel&&'sel', id===hov&&'hov', id===foc&&'foc', (hidden.includes(id)||auto.includes(id))&&'hid'].filter(Boolean).join(' ');
+        const tag = auto.includes(id) ? `<span class="tag">${ico('eyeoff')}Temp. hidden</span>`
+                  : hidden.includes(id) ? `<span class="tag">${ico('eyeoff')}Hidden</span>`
+                  : id===sel ? `<span class="tag selt">Selected</span>`
+                  : (ql && !p.name.toLowerCase().includes(ql)) ? `<span class="tag">matches <i>${hl(p.alt.find(a=>a.includes(ql)))}</i></span>`
+                  : groupBy==='layer' ? `<span class="tag">${zoneLabel(id)}</span>` : '';
+        return `<li class="row ${c}" role="treeitem" aria-selected="${id===sel}">${glyph(p.depth)}<span class="nm">${hl(p.name)}</span>${tag}</li>`;
+      }).join('')}</ul></li>`;
+  }).join('');
+  return `<aside class="rail" aria-label="Equipment">
+    <div class="brand"><div class="eyebrow gilt">Warrior Atlas</div><div class="display">Knight</div><div class="sub">England · c. 1217</div><div class="sub" style="font-size:12px;color:var(--tx3);margin-top:2px">Bearing the arms of William Marshal</div></div>
+    <div class="rail-head"><span class="eyebrow">Equipment</span>
+      <div class="seg"><button aria-pressed="${groupBy==='zone'}">Zone</button><button aria-pressed="${groupBy==='layer'}">Layer</button></div>
+      <button class="ibtn" aria-label="Collapse list">${ico('dblL')}</button></div>
+    <div class="search ${q?'act':''}" role="search">${ico('search')}${q?`<span class="q">${q}<span class="caret"></span></span><span class="cnt">${nres} results</span><button class="ibtn" style="width:24px;height:24px" aria-label="Clear">${ico('close','width:14px;height:14px')}</button>`:'<span class="ph">Search equipment</span><kbd>/</kbd>'}</div>
+    <ul class="tree" role="tree">${rows}</ul>
+    <div class="rail-foot">${glyph(0,14)} Outer ${glyph(1,14)} Middle ${glyph(2,14)} Inner</div>
+  </aside>`;
+}
+
+function claims(list){
+  return `<ul class="claims">${list.map(c=>`<li class="claim ${c.a?'att':'rec'}"><span class="mk">${diamond(c.a)}</span><div>
+    <p>${c.t}${c.c?c.c.map(x=>`<span class="cite">${x}</span>`).join(''):''}</p>${c.b?`<div class="basis">${c.b}</div>`:''}</div></li>`).join('')}</ul>`;
+}
+function pieceBody(k, {inspecting=false, mobile=false, short=false}={}){
+  const c=CONTENT[k];
+  const sec=(title, inner, extra='')=>`<div class="sec"><h4 class="eyebrow">${title}${extra}</h4>${inner}</div>`;
+  return `
+    <div class="ptop"><span class="eyebrow">${glyph(c.depth)}${c.eyebrow}</span>
+      ${mobile?'':`<button class="ibtn" aria-label="Previous piece">${ico('chevL')}</button><button class="ibtn" aria-label="Next piece">${ico('chevR')}</button>`}
+      <button class="ibtn" aria-label="Close">${ico('close')}</button></div>
+    <div class="ptitle">${c.title}</div><div class="alt">${c.alt}</div>
+    <div class="evline"><span class="a">${diamond(1)} ${c.ev[0]} attested</span><span class="r">${diamond(0)} ${c.ev[1]} reconstructed</span><u>${c.ev[2]} source${c.ev[2]===1?'':'s'}</u></div>
+    <div class="actions">${inspecting && mobile
+      ? `<span class="status" style="margin-left:0">${ico('inspect','width:14px;height:14px')}Inspecting · use “Back to knight” above</span>`
+      : inspecting
+      ? `<button class="btn">${ico('back')}Back to knight <kbd>Esc</kbd></button><span class="status">${ico('inspect','width:14px;height:14px')}Inspecting</span>`
+      : `<button class="btn pri">${ico('inspect')}Inspect <kbd style="background:transparent;border-color:#1B1815;color:#1B1815">I</kbd></button>`}</div>
+    <p class="summary">${c.summary}</p>
+    ${sec('Purpose', claims(c.purpose))}
+    ${short?'':`
+    ${c.construction.length? sec('Construction', claims(c.construction)+`<div class="chips">${c.materials.map(m=>`<span>${m}</span>`).join('')}</div>`):''}
+    ${sec('Layer relationships', `<div class="stack">${c.stack.map(([n,d,h])=>`<div class="${h?'here':''}">${glyph(d)}${n}${h?'<span class="yh">This piece</span>':''}</div>`).join('')}</div>`)}
+    ${sec('Practical trade-offs', `<div class="meters">${c.trade.map(([l,v,t])=>`<span>${l}</span><span class="bar">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'f':''}"></i>`).join('')}</span><span class="v">${t}</span>`).join('')}</div>`,
+        `<span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400;color:var(--rec)">${diamond(0)}Reconstructed ratings</span>`)}
+    ${sec('Sources', c.sources.map(n=>`<div class="src"><span class="n">${n}</span><div><div class="k">${SRC[n][0]}</div>${SRC[n][1]}<div style="color:var(--tx3)">${SRC[n][2]}</div></div><span style="margin-left:auto;color:var(--tx3)">${ico('ext','width:14px;height:14px')}</span></div>`).join(''))}`}`;
+}
+const panel = (k, o={}) => `<aside class="panel" aria-label="Piece details"><div class="in">${pieceBody(k,o)}</div></aside>`;
+
+function toolbar(cx, {exploded=false, depth=0, dis=false, compact=false}={}){
+  // compact: used when the info panel narrows the viewport (no shortcut hints, icon-only Reset with tooltip)
+  const k = (key, on) => compact ? '' : ` <kbd ${on?'style="background:transparent;border-color:#1B1815;color:#1B1815"':''}>${key}</kbd>`;
+  return `<div class="toolbar ${dis?'dis':''}" style="left:${cx}px" role="toolbar" aria-label="View controls">
+    <button class="tbtn ${exploded?'on':''}" aria-pressed="${exploded}">${ico(exploded?'reassemble':'explode')}${exploded?'Reassemble':'Explode'}${k('E',exploded)}</button>
+    <span class="tsep"></span>${compact?'':'<span class="tlbl">Layers</span>'}
+    <div class="seg" role="radiogroup" aria-label="Layer depth">${LAYERS.map((l,i)=>`<button aria-pressed="${i===depth}">${glyph(i,14)}${l}</button>`).join('')}</div>
+    <span class="tsep"></span>
+    ${compact?`<button class="tbtn" style="padding:0 10px" aria-label="Reset view (R)" title="Reset view (R)">${ico('reset')}</button>`:`<button class="tbtn">${ico('reset')}Reset view${k('R')}</button>`}
+  </div>`;
+}
+const topRight = (right) => `<div class="tr" style="right:${right}px"><button class="btn">${ico('book')}Sources</button><button class="ibtn b" aria-label="Help and shortcuts">${ico('help')}</button></div>`;
+const anno = (x,y,w,h,label,fill=false) => `<div class="anno ${fill?'fill':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${label}</b></div>`;
+const live = (x,y,t) => `<div class="sr-live" style="left:${x}px;top:${y}px">aria-live: “${t}”</div>`;
+
+function desk(inner, cx){ return `<div class="frame d" style="--cx:${cx}px">${'<div class="canvas"></div>'}${inner}</div>`; }
+
+/* =========================================================
+   5. Desktop frames
+   ========================================================= */
+const D = [];
+// D1 loading
+D.push({t:'Loading (progressive)', n:[
+  'Text content and the Equipment list load first (small JSON) and work straight away. The large GLB streams in behind them.',
+  'A light poster silhouette (< 30 KB) shows where the knight will appear. Progress is shown in MB, which is useful on mobile data.',
+  'The toolbar stays visible but disabled (aria-disabled), so the layout doesn’t shift when the model arrives.'],
+ html: desk(`${rail()}${knight({left:630,top:84,h:600,cls:'sil'})}${floor(780,684,260)}
+   <div class="chip loadcard" style="left:780px;top:560px"><div style="display:flex;justify-content:space-between;font-weight:500"><span>Loading 3D knight…</span><span style="color:var(--tx2)">6.2 of 11.4 MB</span></div>
+   <div class="prog"><i style="width:54%"></i></div><div style="font-size:13px;color:var(--tx2)">You can browse the equipment and read about each piece while it loads.</div></div>
+   ${toolbar(780,{dis:true})}${topRight(16)}${live(300,770,'Loading 3D model, 54 percent')}`, 780)});
+// D2 idle
+D.push({t:'Initial / idle', n:[
+  'The assembled knight is centred in the unobstructed viewport (the canvas minus the rail). The rail is open on first visit.',
+  'There is one dismissible gesture hint, placed beside the knight and never over him. It fades after the first orbit and selection.',
+  'Safe zone: the knight is 75% of the viewport height. The bottom 96px is reserved for the toolbar.'],
+ html: desk(`${rail()}${knight({left:630,top:84,h:600})}${floor(780,684,260)}
+   <div class="chip hint" style="left:950px;top:360px">${ico('rotate')}<div>Drag to rotate · Scroll to zoom<small>Click any piece to learn about it</small></div><button class="ibtn" style="width:32px;height:32px" aria-label="Dismiss">${ico('close','width:16px;height:16px')}</button></div>
+   ${toolbar(780)}${topRight(16)}
+   ${anno(300,16,960,48,'Reserved: header actions')}${anno(610,74,340,620,'Knight safe zone · 75% U.h')}${anno(300,704,960,96,'Reserved: toolbar 96px')}`, 780)});
+// D3 hover/focus
+D.push({t:'Hover / focus sync', n:[
+  'The keyboard focus ring on the “Mail hauberk” row shows the same outline in 3D, plus a label chip near the piece.',
+  'Parts covered by the surcoat get an x-ray outline drawn through it, so you can see how big the piece really is.',
+  'This works both ways: hovering the mesh highlights the row. On touch there is no hover; the first tap selects.'],
+ html: desk(`${rail({foc:'hauberk'})}${knight({left:630,top:84,h:600,hov:'hauberk',xray:'hauberk'})}${floor(780,684,260)}
+   <div class="chip hovlbl" style="left:905px;top:300px">${glyph(1)}Mail hauberk <small>· Middle layer</small> <kbd>Enter</kbd></div>
+   ${toolbar(780)}${topRight(16)}${live(300,770,'Mail hauberk, middle layer, torso. Press Enter to select.')}`, 780)});
+// D4 inspect
+D.push({t:'Selected & inspecting', n:[
+  'The piece moves to an anchor beside the knight, on the side facing away from the panel. The camera frames both. The knight stays in view to show scale.',
+  'The worn position shows a ghost of the helm. The rest of the kit is dimmed by 25%. Orbiting now rotates the piece.',
+  'Safe zones: knight in the left 38% of U, piece in the right 58%. The docked panel never covers either one.'],
+ html: desk(`${rail({sel:'helm'})}${knight({left:282,top:150,h:470,dim:.25,ghost:['helm']})}${floor(397,620,190)}
+   ${piece('helm',{left:582,top:200,h:300})}${floor(706,520,180)}
+   <div class="chip inspchip" style="left:706px;top:600px">${ico('inspect','color:var(--acc)')}<span>Inspecting · <b>Great helm</b></span><button class="btn">${ico('back')}Back</button></div>
+   ${panel('helm',{inspecting:true})}${toolbar(580,{compact:true})}${topRight(416)}
+   ${anno(286,110,224,560,'Knight zone · 38% U')}${anno(532,110,344,560,'Inspect zone · 58% U')}${anno(880,0,400,800,'Docked panel 400px',true)}
+   ${live(300,770,'Inspecting great helm')}`, 400)});
+// D5 exploded
+D.push({t:'Exploded view', n:[
+  'Each zone spreads along its own axis. Inside a zone, the inner layer sits nearest the body and the outer layer furthest away, so the layer order reads as a line.',
+  'Dashed leader lines link each piece to where it is worn. Labels sit on opaque chips, never as bare text on the canvas.',
+  'The toggle changes to “Reassemble” (pressed state). Pieces move outer-first when exploding and inner-first when reassembling.'],
+ html: desk(`${rail()}${knight({layout:'exploded',left:310,top:120,w:940,labels:'all',fs:11})}${floor(725,640,170)}
+   ${toolbar(780,{exploded:true})}${topRight(16)}${live(300,770,'Exploded view')}`, 780)});
+// D6 exploded + selected
+D.push({t:'Exploded · piece selected', n:[
+  'Selecting in the exploded view highlights the piece and dims the others to 45%. The panel opens and the camera pans so nothing is covered.',
+  '“Inspect” moves the piece from its exploded slot to the inspect anchor. “Back” returns it to the slot, not to the body.',
+  '“Reassemble” while selected keeps the selection and moves everything back to the worn position.'],
+ html: desk(`${rail({sel:'surcoat'})}${knight({layout:'exploded',left:292,top:220,w:580,labels:['surcoat'],fs:17,sel:'surcoat',dim:.55})}
+   ${panel('surcoat')}${toolbar(580,{exploded:true,compact:true})}${topRight(416)}`, 580)});
+// D7 occluded
+D.push({t:'Occluded inner piece selected', n:[
+  'Picking “Gambeson” from the list while the knight is assembled auto-peels the pieces covering it (surcoat and hauberk). They fade to a 13% ghost.',
+  'A toast explains what happened and offers Restore. The covering rows show “Temp. hidden”.',
+  'Clicking Inspect slides the gambeson out, then the outer layers fade back in. Changing the selection undoes the auto-peel, unless the user has set the layer depth by hand.'],
+ html: desk(`${rail({sel:'gambeson', auto:['surcoat','hauberk']})}${knight({left:440,top:90,h:560,sel:'gambeson',ghost:['surcoat','hauberk']})}${floor(580,650,240)}
+   <div class="chip toast" style="left:580px;top:668px">${ico('eyeoff','color:var(--tx2)')}<span>Surcoat and mail hauberk hidden to show the gambeson.</span><a href="#">Restore</a></div>
+   ${panel('gambeson')}${toolbar(580,{compact:true})}${topRight(416)}${live(300,770,'Surcoat and mail hauberk hidden to show gambeson')}`, 580)});
+// D8 depth inner, rail collapsed
+D.push({t:'Layer depth “Inner” · rail collapsed', n:[
+  'Manual peel: the depth control is set to Inner, so all outer and middle pieces are hidden. Hidden pieces stay listed and can still be selected.',
+  'The collapsed rail (64px) shows the zone icons, each with a badge counting its hidden pieces. Press L to toggle it.',
+  'The control is built from the warrior’s layers[], so a warrior with 2 or 4 layers gets 2 or 4 stops.'],
+ html: desk(`${rail({collapsed:true, hidden:['helm','coif','surcoat','hauberk','chausses','shield','sword']})}
+   ${knight({left:532,top:84,h:560,hide:['helm','coif','surcoat','hauberk','chausses','shield','sword']})}${floor(672,644,200)}
+   <div class="chip toast" style="left:672px;top:650px">${ico('layers','color:var(--acc)')}<span>Showing inner layers · 7 pieces hidden</span></div>
+   ${toolbar(672,{depth:2})}${topRight(16)}${live(80,770,'Showing inner layers. 7 pieces hidden.')}`, 672)});
+// D9 equipment list grouped by layer
+D.push({t:'Equipment list · grouped by layer', n:[
+  'The Zone | Layer switch regroups the same data into Outer / Middle / Inner. Each row shows its zone as a muted tag. This ships in the MVP.',
+  'Here the layer depth is set to Middle by hand, so the whole Outer group reads as “Hidden”. The list makes the peel visible at a glance.',
+  'The groups come from the warrior’s layers[], so other warriors get their own layer names and counts.'],
+ html: desk(`${rail({groupBy:'layer', hidden:['helm','surcoat','shield','sword'], foc:'hauberk'})}
+   ${knight({left:630,top:84,h:600,hide:['helm','surcoat','shield','sword'], hov:'hauberk'})}${floor(780,684,240)}
+   <div class="chip hovlbl" style="left:905px;top:300px">${glyph(1)}Mail hauberk <small>· Torso</small> <kbd>Enter</kbd></div>
+   ${toolbar(780,{depth:1})}${topRight(16)}`, 780)});
+// D10 search
+D.push({t:'Equipment search', n:[
+  'Typing filters the list but keeps the current grouping, and hides empty groups. Matches are underlined in gilt. Alternative names match too (“aketon” finds Gambeson).',
+  'Every matching piece gets the hover outline in 3D. Covered ones, like the coif under the helm, get an x-ray outline. Nothing moves or dims.',
+  'Press / to focus the field. ↓ moves into the results, Enter selects the first, and Esc clears. A term from a later period, such as “plate”, gets an empty state that teaches why.'],
+ html: desk(`${rail({q:'mail'})}${knight({left:630,top:84,h:600,hov:['coif','hauberk','chausses'],xray:['coif','hauberk']})}${floor(780,684,260)}
+   ${toolbar(780)}${topRight(16)}${live(300,770,'3 results')}`, 780)});
+// D11 device gate (no fallback mode in MVP)
+const gateCard = (mobile) => `<div style="background:var(--s1);border:1px solid var(--bs);border-radius:16px;padding:${mobile?'22px 20px':'32px'};${mobile?'':'width:540px'}">
+  <div class="eyebrow gilt">Warrior Atlas</div>
+  <div style="font:600 ${mobile?24:28}px/1.25 var(--serif);margin:8px 0 10px">This device can’t display the 3D knight</div>
+  <p style="font:400 ${mobile?16:17}px/1.55 var(--serif);color:var(--tx2);margin:0 0 16px">Warrior Atlas is an interactive 3D experience. It needs a browser with hardware-accelerated WebGL 2, which isn’t available here right now.</p>
+  <div style="display:flex;gap:10px;align-items:flex-start;background:var(--s2);border:1px solid var(--bs);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45">${ico('alert','color:var(--danger);margin-top:1px')}<span><b>What we found:</b> <span style="color:var(--tx2)">WebGL 2 is running in software mode (hardware acceleration is off).</span></span></div>
+  <div class="eyebrow" style="margin:18px 0 8px">Things to try</div>
+  <ul style="margin:0 0 20px;padding-left:20px;color:var(--tx);font-size:15px;line-height:1.7"><li>Turn on hardware acceleration in your browser settings</li><li>Update your browser to the latest version</li><li>Open this page on another computer, tablet or recent phone</li></ul>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">${ico('copy')}Copy link</button><button class="btn">How to turn on acceleration ${ico('ext','width:14px;height:14px')}</button></div>
+</div>`;
+D.push({t:'Unsupported device (gate)', n:[
+  'Decision: no non-3D fallback in the MVP. A cheap capability check (WebGL 2, hardware-accelerated, texture limits) runs before any large download.',
+  'If it fails, this screen replaces the whole app. It names the specific reason, lists what to try, and offers Copy link to open the page on another device. There is no “try anyway”.',
+  'The poster silhouette is a plain image, so this screen needs no WebGL. Download failures on capable devices get a retry card instead (see Loading).'],
+ html: desk(`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:64px">
+   <div style="position:relative;width:200px;height:400px">${knight({left:0,top:0,h:400,cls:'sil'})}</div>${gateCard(false)}</div>`, 640)});
+
+/* =========================================================
+   6. Mobile frames
+   ========================================================= */
+const sbar = `<div class="sbar"><span>9:41</span><span style="display:flex;gap:6px">${ico('wifi','width:16px;height:16px')}<span style="width:24px;height:12px;border:1.5px solid var(--tx);border-radius:3px;display:inline-block"></span></span></div>`;
+const mhead = `<div class="mhead"><div class="chip"><div class="eyebrow gilt" style="font-size:10.5px;line-height:14px">Warrior Atlas</div><div class="t">Knight <span>· England, c. 1217</span></div></div><button class="ibtn b" aria-label="Help">${ico('help')}</button></div>`;
+function mtb(bottom, {exploded=false, depth=0, dis=false, inspecting=false}={}){
+  if(inspecting) return `<div class="mtb" style="bottom:${bottom}px"><div class="p"><button class="tbtn">${ico('back')}Back to knight</button><span class="tsep"></span><button class="tbtn" aria-label="Reset view">${ico('reset')}</button></div></div>`;
+  return `<div class="mtb" style="bottom:${bottom}px;${dis?'opacity:.45':''}"><div class="p">
+    <button class="tbtn ${exploded?'on':''}" aria-pressed="${exploded}">${ico(exploded?'reassemble':'explode')}${exploded?'Reassemble':'Explode'}</button>
+    <div class="seg" aria-label="Layer depth">${['Outer','Mid','Inner'].map((l,i)=>`<button aria-pressed="${i===depth}">${l}</button>`).join('')}</div>
+    <button class="tbtn" aria-label="Reset view" style="padding:0 10px">${ico('reset')}</button></div></div>`;
+}
+function sheet(h, tab, inner){
+  return `<div class="sheet" style="height:${h}px"><div class="handle"><i></i></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==='eq'}">Equipment</button><button role="tab" aria-selected="${tab==='det'}" ${tab===null?'disabled':''}>Details</button></div>
+    <div class="sin">${inner}</div></div>`;
+}
+function mlist(o={}){
+  let s=`<div class="search" style="margin:0 0 8px;height:44px;font-size:16px">${ico('search')}<span class="ph">Search equipment</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px"><span class="eyebrow">10 pieces</span><div class="seg"><button aria-pressed="true" style="height:36px">Zone</button><button style="height:36px">Layer</button></div></div>`;
+  ZONES.forEach(z=>{const ids=LIST_ORDER.filter(id=>PIECES[id].zone===z.id);
+    s+=`<div class="grp">${ico(z.ico)}${z.label}<span class="ct">${ids.length}</span></div>`;
+    ids.forEach(id=>{const p=PIECES[id]; s+=`<div class="row ${id===o.sel?'sel':''}">${glyph(p.depth)}<span class="nm">${p.name}</span>${id===o.sel?'<span class="tag selt">Selected</span>':`<span class="tag">${ico('chevR')}</span>`}</div>`;});
+  });
+  return s;
+}
+const mob = (inner) => `<div class="frame m" style="--cx:195px;--cy:40%"><div class="canvas"></div>${sbar}${inner}</div>`;
+const M = [];
+M.push({t:'Loading', n:['A poster silhouette with progress. The Equipment tab already works.','On Save-Data or slow connections, a “Load 3D model (11 MB)” button replaces auto-loading.'],
+  html: mob(`${mhead}${knight({left:85,top:150,h:440,cls:'sil'})}${floor(195,590,200)}
+   <div class="chip" style="left:24px;right:24px;top:600px;padding:12px 14px"><div style="display:flex;justify-content:space-between;font-weight:500;font-size:14px"><span>Loading 3D knight…</span><span style="color:var(--tx2)">6.2 / 11.4 MB</span></div><div class="prog"><i style="width:54%"></i></div><div style="font-size:12.5px;color:var(--tx2)">Browse the equipment below while it loads.</div></div>
+   ${sheet(132,null,`<div class="peekmsg">${ico('list')}10 pieces in 4 zones · tap to browse</div>`)}`)});
+M.push({t:'Initial / idle', n:['The sheet sits at peek (132px). The toolbar rides on the sheet’s top edge, inside thumb reach.','The touch hint sits under the header, clear of the knight. One-finger drag orbits; pinch zooms.','The canvas uses touch-action:none and the sheet takes its own drags, so the two never fight over a gesture.'],
+  html: mob(`${mhead}
+   <div class="chip hint" style="left:50%;transform:translateX(-50%);top:116px;max-width:330px;width:max-content;padding:8px 12px">${ico('hand')}<div style="font-size:13.5px">Drag to rotate · Pinch to zoom<small>Tap any piece</small></div></div>
+   ${knight({left:90,top:180,h:420})}${floor(195,600,190)}${mtb(144)}
+   ${sheet(132,'eq',`<div class="peekmsg">${ico('chevU')}10 pieces in 4 zones · swipe up to browse</div>`)}
+   ${anno(40,172,310,436,'Knight safe zone')}`)});
+M.push({t:'Equipment list · half sheet', n:['At half height, the list is grouped by zone and ordered outer → inner, with 48px rows.','The camera reframes the knight into the visible top half.','Tapping a row selects the piece and switches to the Details tab at peek.'],
+  html: mob(`${mhead}${knight({left:140,top:112,h:220})}${floor(195,332,110)}${mtb(442)}
+   ${sheet(430,'eq',mlist())}`)});
+M.push({t:'Piece selected · peek', n:['Selecting keeps the sheet at peek: the name, layer and evidence summary, plus a large Inspect button.','Swipe up or tap Details for the full content. Esc or a tap on empty canvas deselects (a tap that moves < 8px).'],
+  html: mob(`${mhead}${knight({left:95,top:140,h:400,sel:'helm'})}${floor(195,540,180)}${mtb(196)}
+   ${sheet(184,'det',`<div class="eyebrow" style="display:flex;gap:8px;align-items:center">${glyph(0)}Head · Outer layer</div>
+     <div class="mpeek" style="margin-top:4px"><div class="ptitle">Great helm</div><button class="btn pri">${ico('inspect')}Inspect</button></div>
+     <div class="evline" style="margin:8px 0 0"><span class="a">${diamond(1)} 3 attested</span><span class="r">${diamond(0)} 3 reconstructed</span></div>`)}`)});
+M.push({t:'Inspecting · half sheet', n:['The sheet snaps to half with Details open. The visible canvas splits into knight (36%) and piece (60%).','The toolbar collapses to “Back to knight” plus Reset view while inspecting.','At full height the canvas is covered; a 64px peek strip shows the piece and snaps the sheet back to half.'],
+  html: mob(`${mhead}${knight({left:26,top:136,h:184,dim:.25,ghost:['helm']})}${floor(72,318,90)}
+   ${piece('helm',{left:210,top:152,h:140})}${floor(270,300,110)}${mtb(464,{inspecting:true})}
+   ${sheet(452,'det',pieceBody('helm',{inspecting:true,mobile:true,short:true}))}
+   ${anno(8,130,140,196,'Knight 36%')}${anno(156,130,226,196,'Piece 60%')}`)});
+M.push({t:'Exploded view', n:['Pieces spread out. On phones the labels are hidden to avoid clutter: tap a piece or use the list.','Pinch to zoom into a group. An optional portrait-specific exploded pose can be authored later (explodedPortrait).'],
+  html: mob(`${mhead}${knight({layout:'exploded',left:6,top:250,w:378})}${floor(173,456,60)}${mtb(144,{exploded:true})}
+   ${sheet(132,'eq',`<div class="peekmsg">${ico('chevU')}Tap a piece or browse the list</div>`)}`)});
+M.push({t:'Occluded piece selected', n:['The same auto-peel rule as desktop. The toast sits above the toolbar and has a 48px “Restore” target.','The live region announces the change for screen-reader users.'],
+  html: mob(`${mhead}${knight({left:105,top:130,h:370,sel:'gambeson',ghost:['surcoat','hauberk']})}${floor(195,500,170)}
+   <div class="chip toast" style="left:195px;top:516px;width:358px;font-size:13.5px;padding:6px 6px 6px 12px">${ico('eyeoff','color:var(--tx2)')}<span>Surcoat &amp; hauberk hidden to show the gambeson</span><a href="#" style="min-height:44px;display:flex;align-items:center;padding:0 8px">Restore</a></div>
+   ${mtb(196)}
+   ${sheet(184,'det',`<div class="eyebrow" style="display:flex;gap:8px;align-items:center">${glyph(2)}Torso · Inner layer</div>
+     <div class="mpeek" style="margin-top:4px"><div class="ptitle">Gambeson</div><button class="btn pri">${ico('inspect')}Inspect</button></div>
+     <div class="evline" style="margin:8px 0 0"><span class="a">${diamond(1)} 1 attested</span><span class="r">${diamond(0)} 2 reconstructed</span></div>`)}`)});
+
+M.push({t:'Unsupported device (gate)', n:['The same gate as desktop, stacked for phones. Copy link makes it easy to open the page on a laptop.','No app chrome, sheet or toolbar: the whole app is gated.'],
+  html: mob(`<div style="position:absolute;left:16px;right:16px;top:58px;display:flex;flex-direction:column;align-items:center;gap:12px">
+    <div style="position:relative;width:70px;height:140px">${knight({left:0,top:0,h:140,cls:'sil'})}</div>${gateCard(true)}</div>`)});
+
+/* =========================================================
+   7. Tokens
+   ========================================================= */
+const SW = [['Canvas centre','#4A433B','canvas.bg.center'],['Canvas edge','#1F1B17','canvas.bg.edge'],['Surface 1','#1B1815','panels · sheet'],['Surface 2','#26221E','cards · toolbar'],['Surface 3','#312C27','hover rows'],
+  ['Border strong','#776C5E','control outlines ≥3:1'],['Text primary','#F1E9DA','14.6:1 on S1'],['Text secondary','#C7BBA8','9.3:1 on S1'],['Text muted','#A29682','6.1:1 on S1'],
+  ['Gilt accent','#E2B65C','selection · primary'],['Focus','#F4D58D','2px ring + dark halo'],['Attested','#7CC3A4','verdigris · solid'],['Reconstructed','#B9A8E6','dusk · dashed'],['Danger','#EE9A84','errors']];
+document.getElementById('tokens').innerHTML = `
+  <div class="tok">${SW.map(([n,h,u])=>`<div class="sw"><i style="background:${h}"></i><div><b>${n}</b>${h}<br><span>${u}</span></div></div>`).join('')}</div>
+  <div style="height:24px"></div>
+  <div class="typespec">
+    <span class="l">Display / Title · Source Serif 4 600 · 28/34</span><span style="font:600 28px/34px var(--serif)">Great helm</span>
+    <span class="l">Eyebrow · Inter 600 · 12/16 +0.08em</span><span class="eyebrow">Head · Outer layer</span>
+    <span class="l">Body · Source Serif 4 400 · 17/27</span><span style="font:400 17px/27px var(--serif);max-width:62ch">A fully enclosed iron helmet worn over the mail coif. It was the best head protection a knight of William Marshal’s day had.</span>
+    <span class="l">UI · Inter 500 · 15/20</span><span style="font:500 15px var(--sans)">Mail hauberk</span>
+    <span class="l">Small · Inter 400 · 13/18</span><span style="font:400 13px var(--sans);color:var(--tx2)">Based on later surviving helms.</span>
+  </div>
+  <div style="height:24px"></div>
+  <div class="comp">
+    <div class="card"><span class="eyebrow">Equipment row states</span><ul style="list-style:none;padding:0;margin:0">
+      <li class="row">${glyph(0)}<span class="nm">Default</span></li>
+      <li class="row hov">${glyph(0)}<span class="nm">Hover</span></li>
+      <li class="row foc">${glyph(1)}<span class="nm">Keyboard focus</span></li>
+      <li class="row sel">${glyph(1)}<span class="nm">Selected</span><span class="tag selt">Selected</span></li>
+      <li class="row hid">${glyph(0)}<span class="nm">Hidden (manual)</span><span class="tag">${ico('eyeoff')}Hidden</span></li>
+      <li class="row hid">${glyph(0)}<span class="nm">Auto-peeled</span><span class="tag">${ico('eyeoff')}Temp. hidden</span></li></ul></div>
+    <div class="card"><span class="eyebrow">Evidence gutter</span>${claims([{a:1,t:'The flat-topped great helm appears in Matthew Paris’s Chronica Majora and on contemporary seals.',c:[1,2]},{a:0,t:'Padding was likely a separate arming cap rather than a riveted liner.',b:'Based on later surviving helms.'}])}
+      <div style="margin-top:14px;font-size:12px;color:var(--tx3);display:flex;gap:14px"><span style="display:inline-flex;gap:6px;align-items:center">${diamond(1)} Attested: surviving objects, art or texts</span></div>
+      <div style="margin-top:6px;font-size:12px;color:var(--tx3);display:flex;gap:14px"><span style="display:inline-flex;gap:6px;align-items:center">${diamond(0)} Reconstructed: informed interpretation</span></div></div>
+    <div class="card"><span class="eyebrow">Layer-depth glyph (data-driven, any N)</span>
+      <div style="display:flex;gap:28px;align-items:center;font-size:13px;color:var(--tx2)">
+        <span style="display:flex;gap:8px;align-items:center">${glyph(0,24)}Outer</span><span style="display:flex;gap:8px;align-items:center">${glyph(1,24)}Middle</span><span style="display:flex;gap:8px;align-items:center">${glyph(2,24)}Inner</span></div>
+      <div style="display:flex;gap:28px;align-items:center;font-size:13px;color:var(--tx2);margin-top:16px">
+        <span style="display:flex;gap:8px;align-items:center">${glyph(0,24,2)}2-layer warrior</span><span style="display:flex;gap:8px;align-items:center">${glyph(2,24,4)}4-layer warrior</span></div>
+      <span class="eyebrow" style="display:block;margin:20px 0 10px">Buttons</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">${ico('inspect')}Inspect</button><button class="btn">${ico('back')}Back</button><button class="btn focusring">Focus</button></div></div>
+    <div class="card"><span class="eyebrow">Motion</span><div style="font-size:13.5px;line-height:1.7;color:var(--tx2)">
+      <b style="color:var(--tx)">fast</b> 150ms ease-out · hover, chips<br><b style="color:var(--tx)">base</b> 250ms (.2,.8,.2,1) · panels, sheet, layer fades<br>
+      <b style="color:var(--tx)">pose</b> 700ms (.22,1,.36,1) + 40ms layer stagger<br><b style="color:var(--tx)">camera</b> 900ms (.22,1,.36,1)<br>
+      <b style="color:var(--tx)">reduced motion</b> poses &amp; camera cut with 150ms crossfade</div></div>
+  </div>`;
+
+/* =========================================================
+   8. Mount
+   ========================================================= */
+document.body.insertAdjacentHTML('afterbegin', defs());
+const mount = (el, list, prefix) => { el.innerHTML = list.map((f,i)=>`<div class="fw"><div class="scaler">${f.html}</div>
+  <div class="cap"><h3><span>${prefix}${i+1}</span>${f.t}</h3><ul>${f.n.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join(''); };
+mount(document.getElementById('desk'), D, 'D');
+mount(document.getElementById('mob'), M, 'M');
+document.querySelectorAll('.scaler').forEach(s=>s.addEventListener('click',e=>{ if(e.target.closest('a')) e.preventDefault(); s.parentElement.classList.toggle('full'); }));
+document.getElementById('annoToggle').addEventListener('change',e=>document.body.classList.toggle('show-anno',e.target.checked));
+// Single-frame view at 100%: index.html#only=D4  (add &clean to hide annotations)
+const only = location.hash.match(/only=([DM])(\d+)/);
+if(only){
+  const f = (only[1]==='D'?D:M)[+only[2]-1];
+  document.body.innerHTML = defs() + `<div style="padding:20px;width:max-content">${f.html}</div>`;
+  document.body.classList.toggle('show-anno', !/clean/.test(location.hash));
+}
+</script>
+</body>
+</html>

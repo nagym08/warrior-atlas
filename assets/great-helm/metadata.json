@@ -1,0 +1,273 @@
+{
+  "asset": "c. 1250 Great Helm",
+  "id": "eq_great_helm",
+  "file": "great_helm.glb",
+  "file_size_bytes": 2186764,
+  "generator": "Khronos glTF Blender I/O v5.3.43",
+  "blender_version": "5.3.1",
+  "units": "meters (1 unit = 1 m)",
+  "orientation": {
+    "up": "+Y",
+    "front": "+Z",
+    "convention": "glTF 2.0"
+  },
+  "pivot": "origin (0,0,0) = centre of mass of the metal shell (uniform plate thickness)",
+  "bbox_m": {
+    "min": [
+      -0.11051,
+      -0.1854,
+      -0.12481
+    ],
+    "max": [
+      0.11051,
+      0.1271,
+      0.12452
+    ],
+    "size": [
+      0.22102,
+      0.3125,
+      0.24933
+    ],
+    "center_offset_from_origin": [
+      0.0,
+      -0.02915,
+      -0.00014
+    ]
+  },
+  "dimensions_m": {
+    "width_x": 0.221,
+    "height_y": 0.3125,
+    "depth_z": 0.2493
+  },
+  "triangles": 23888,
+  "vertices_gltf": 19867,
+  "nodes": [
+    "eq_great_helm"
+  ],
+  "mesh": "eq_great_helm",
+  "primitives": [
+    {
+      "material": "mat_forged_steel",
+      "triangles": 13234,
+      "attributes": [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0"
+      ]
+    },
+    {
+      "material": "mat_rivets_iron",
+      "triangles": 4012,
+      "attributes": [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0"
+      ]
+    },
+    {
+      "material": "mat_interior_dark_iron",
+      "triangles": 5618,
+      "attributes": [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0"
+      ]
+    },
+    {
+      "material": "mat_leather_lining",
+      "triangles": 1024,
+      "attributes": [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "mat_forged_steel",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true
+    },
+    {
+      "name": "mat_rivets_iron",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true
+    },
+    {
+      "name": "mat_interior_dark_iron",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true
+    },
+    {
+      "name": "mat_leather_lining",
+      "baseColorTexture": true,
+      "metallicRoughnessTexture": true,
+      "normalTexture": true,
+      "occlusionTexture": true
+    }
+  ],
+  "textures": [
+    {
+      "name": "T_great_helm_Normal",
+      "mimeType": "image/jpeg",
+      "bytes": 240688,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "name": "T_great_helm_ORM",
+      "mimeType": "image/jpeg",
+      "bytes": 479410,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "name": "T_great_helm_BaseColor",
+      "mimeType": "image/jpeg",
+      "bytes": 364232,
+      "width": 2048,
+      "height": 2048
+    }
+  ],
+  "build": {
+    "blender": "5.3.1",
+    "tex_size": 2048,
+    "bake_samples": 64,
+    "jpeg_quality": 90,
+    "rivet_heads": 59,
+    "com_offset_blender_m": [
+      0.0,
+      -0.00415,
+      0.1759
+    ],
+    "build_seconds": 16.7
+  },
+  "verification": {
+    "checks": [
+      {
+        "check": "single root node named eq_great_helm",
+        "pass": true,
+        "detail": "['eq_great_helm']"
+      },
+      {
+        "check": "clean transform (no T/R/S on node)",
+        "pass": true,
+        "detail": "{'mesh': 0}"
+      },
+      {
+        "check": "triangle budget 8k-25k",
+        "pass": true,
+        "detail": "23888"
+      },
+      {
+        "check": "height 0.29-0.32 m (Y)",
+        "pass": true,
+        "detail": "0.3125"
+      },
+      {
+        "check": "width 0.21-0.23 m (X)",
+        "pass": true,
+        "detail": "0.2210"
+      },
+      {
+        "check": "depth 0.24-0.26 m (Z)",
+        "pass": true,
+        "detail": "0.2493"
+      },
+      {
+        "check": "GLB under 5 MB",
+        "pass": true,
+        "detail": "2186764 bytes"
+      },
+      {
+        "check": "primitive mat_forged_steel has NORMAL/POSITION/TANGENT/TEXCOORD_0",
+        "pass": true,
+        "detail": "['NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0']"
+      },
+      {
+        "check": "primitive mat_rivets_iron has NORMAL/POSITION/TANGENT/TEXCOORD_0",
+        "pass": true,
+        "detail": "['NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0']"
+      },
+      {
+        "check": "primitive mat_interior_dark_iron has NORMAL/POSITION/TANGENT/TEXCOORD_0",
+        "pass": true,
+        "detail": "['NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0']"
+      },
+      {
+        "check": "primitive mat_leather_lining has NORMAL/POSITION/TANGENT/TEXCOORD_0",
+        "pass": true,
+        "detail": "['NORMAL', 'POSITION', 'TANGENT', 'TEXCOORD_0']"
+      },
+      {
+        "check": "material mat_forged_steel fully textured (base/MR/normal/AO)",
+        "pass": true,
+        "detail": "{'name': 'mat_forged_steel', 'baseColorTexture': True, 'metallicRoughnessTexture': True, 'normalTexture': True, 'occlusionTexture': True}"
+      },
+      {
+        "check": "material mat_rivets_iron fully textured (base/MR/normal/AO)",
+        "pass": true,
+        "detail": "{'name': 'mat_rivets_iron', 'baseColorTexture': True, 'metallicRoughnessTexture': True, 'normalTexture': True, 'occlusionTexture': True}"
+      },
+      {
+        "check": "material mat_interior_dark_iron fully textured (base/MR/normal/AO)",
+        "pass": true,
+        "detail": "{'name': 'mat_interior_dark_iron', 'baseColorTexture': True, 'metallicRoughnessTexture': True, 'normalTexture': True, 'occlusionTexture': True}"
+      },
+      {
+        "check": "material mat_leather_lining fully textured (base/MR/normal/AO)",
+        "pass": true,
+        "detail": "{'name': 'mat_leather_lining', 'baseColorTexture': True, 'metallicRoughnessTexture': True, 'normalTexture': True, 'occlusionTexture': True}"
+      },
+      {
+        "check": "re-import yields exactly one mesh object eq_great_helm",
+        "pass": true,
+        "detail": "['eq_great_helm']"
+      },
+      {
+        "check": "textures decoded after import",
+        "pass": true,
+        "detail": "[('T_great_helm_BaseColor', 2048, 2048), ('T_great_helm_Normal', 2048, 2048), ('T_great_helm_ORM', 2048, 2048)]"
+      },
+      {
+        "check": "orientation: chin dip (lowest point) is at the front (glTF +Z)",
+        "pass": true,
+        "detail": "lowest vertex blender=(-0.000, -0.118, -0.185)"
+      },
+      {
+        "check": "eye slits are open through-holes facing front",
+        "pass": true,
+        "detail": "10/10 rays passed through the front plate"
+      },
+      {
+        "check": "no inverted faces (corner normals agree with winding)",
+        "pass": true,
+        "detail": "min dot 0.605, 0.0000% corners flipped"
+      },
+      {
+        "check": "exterior faces point outward / interior faces point inward",
+        "pass": true,
+        "detail": "outward 1.000, inward 1.000"
+      }
+    ],
+    "all_pass": true,
+    "renders": [
+      "renders/01_front.png",
+      "renders/02_three_quarter.png",
+      "renders/03_side.png",
+      "renders/04_back.png",
+      "renders/05_underside_interior.png"
+    ]
+  }
+}
