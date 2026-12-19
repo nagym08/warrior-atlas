@@ -4,6 +4,7 @@ import { searchEquipment } from '@/state/search';
 import type { GroupByMode, PieceVisibility, Warrior } from '@/types/warrior';
 import { EquipmentList, type EquipmentListHandle } from '../EquipmentList/EquipmentList';
 import { EquipmentSearch } from '../EquipmentSearch/EquipmentSearch';
+import { GroupBySwitch } from '../GroupBySwitch/GroupBySwitch';
 import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
 import { ZoneIcon } from '../ZoneIcon/ZoneIcon';
 import styles from './EquipmentRail.module.css';
@@ -221,24 +222,7 @@ export function EquipmentRail({
       <div className={styles.railHead}>
         <h2 className={styles.sectionHeading}>Equipment</h2>
 
-        <div className={styles.segmented} role="group" aria-label="Group equipment by">
-          <button
-            type="button"
-            className={styles.segBtn}
-            aria-pressed={groupBy === 'zone'}
-            onClick={() => onGroupByChange('zone')}
-          >
-            Zone
-          </button>
-          <button
-            type="button"
-            className={styles.segBtn}
-            aria-pressed={groupBy === 'layer'}
-            onClick={() => onGroupByChange('layer')}
-          >
-            Layer
-          </button>
-        </div>
+        <GroupBySwitch value={groupBy} onChange={onGroupByChange} />
 
         <button
           type="button"
