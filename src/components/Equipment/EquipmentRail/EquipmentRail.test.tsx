@@ -131,14 +131,12 @@ describe('EquipmentRail', () => {
 
     const searchbox = screen.getByRole('searchbox', { name: 'Search equipment' });
 
-    // Query matching 3 mail items
     fireEvent.change(searchbox, { target: { value: 'mail' } });
     expect(screen.getByRole('status')).toHaveTextContent('3 results');
     expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
     expect(screen.getByText('hauberk', { exact: false })).toBeInTheDocument();
     expect(document.querySelectorAll('mark').length).toBeGreaterThanOrEqual(3);
 
-    // Query matching altName "aketon"
     fireEvent.change(searchbox, { target: { value: 'aketon' } });
     expect(screen.getByRole('status')).toHaveTextContent('1 result');
     const gambesonItem = screen.getByRole('treeitem', {
@@ -147,14 +145,12 @@ describe('EquipmentRail', () => {
     expect(within(gambesonItem).getByText(/matches/i)).toBeInTheDocument();
     expect(gambesonItem.querySelector('mark')).toHaveTextContent('aketon');
 
-    // Query matching a later-period term ("plate")
     fireEvent.change(searchbox, { target: { value: 'plate' } });
     expect(screen.getByRole('status')).toHaveTextContent('No results');
     expect(
       screen.getByText(/Plate armour came after this knight’s time \(c\. 1217\)\./i),
     ).toBeInTheDocument();
 
-    // Clicking "Show all equipment" resets search
     fireEvent.click(screen.getByRole('button', { name: 'Show all equipment' }));
     expect(searchbox).toHaveValue('');
     expect(screen.getByText('Great helm')).toBeInTheDocument();
@@ -171,12 +167,10 @@ describe('EquipmentRail', () => {
     fireEvent.keyDown(searchbox, { key: 'Enter' });
     expect(onSelectSpy).toHaveBeenCalledWith('eq_gambeson');
 
-    // First Esc clears query, keeps focus
     fireEvent.keyDown(searchbox, { key: 'Escape' });
     expect(searchbox).toHaveValue('');
     expect(document.activeElement).toBe(searchbox);
 
-    // Second Esc blurs field
     fireEvent.keyDown(searchbox, { key: 'Escape' });
     expect(document.activeElement).not.toBe(searchbox);
   });
@@ -192,7 +186,6 @@ describe('EquipmentRail', () => {
     helmItem.focus();
     expect(onHoverSpy).toHaveBeenLastCalledWith('eq_great_helm');
 
-    // ArrowDown moves to Mail coif
     fireEvent.keyDown(helmItem, { key: 'ArrowDown' });
     const coifItem = screen.getByRole('treeitem', {
       name: 'Mail coif, middle layer, head',
@@ -200,22 +193,18 @@ describe('EquipmentRail', () => {
     expect(document.activeElement).toBe(coifItem);
     expect(onHoverSpy).toHaveBeenLastCalledWith('eq_mail_coif');
 
-    // Enter selects focused piece
     fireEvent.keyDown(coifItem, { key: 'Enter' });
     expect(onSelectSpy).toHaveBeenCalledWith('eq_mail_coif');
 
-    // ArrowLeft moves from piece to parent group header ("Head, 3 pieces")
     fireEvent.keyDown(coifItem, { key: 'ArrowLeft' });
     const headGroup = screen.getByRole('treeitem', { name: 'Head, 3 pieces' });
     expect(document.activeElement).toBe(headGroup);
     expect(headGroup).toHaveAttribute('aria-expanded', 'true');
 
-    // Second ArrowLeft collapses group
     fireEvent.keyDown(headGroup, { key: 'ArrowLeft' });
     expect(headGroup).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
 
-    // ArrowRight expands group again
     fireEvent.keyDown(headGroup, { key: 'ArrowRight' });
     expect(headGroup).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Great helm')).toBeInTheDocument();
@@ -239,7 +228,6 @@ describe('EquipmentRail', () => {
     expect(screen.getByRole('button', { name: 'Torso, 1 hidden' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Legs' })).toBeInTheDocument();
 
-    // Clicking search in collapsed rail expands and focuses searchbox
     fireEvent.click(screen.getByRole('button', { name: 'Search equipment' }));
     const searchbox = screen.getByRole('searchbox', { name: 'Search equipment' });
     expect(document.activeElement).toBe(searchbox);

@@ -6,10 +6,6 @@ export interface ZoneIconProps {
   className?: string;
 }
 
-/**
- * Simple 1.7px stroke line glyphs for warrior equipment zones (§1.6),
- * with a generic fallback so custom warriors with new zone IDs render cleanly.
- */
 export function ZoneIcon({ icon, size = 18, className }: ZoneIconProps) {
   const commonProps = {
     width: size,

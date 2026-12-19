@@ -1,21 +1,12 @@
 export interface LayerDepthGlyphProps {
-  /** 0 = outermost layer; layerCount - 1 = innermost layer */
   depth: number;
-  /** Total number of layers in the warrior dataset (works for any N >= 1) */
   layerCount?: number;
-  /** Icon size in pixels (default 16) */
   size?: number;
-  /** Use 'inverted' when rendered on gilt accent surfaces */
   tone?: 'default' | 'inverted';
-  /** Accessible label when used standalone without adjacent text */
   label?: string;
   className?: string;
 }
 
-/**
- * Custom concentric-ring layer depth indicator (§1.6).
- * Dynamically adapts ring count to any number of layers from the warrior schema.
- */
 export function LayerDepthGlyph({
   depth,
   layerCount = 3,

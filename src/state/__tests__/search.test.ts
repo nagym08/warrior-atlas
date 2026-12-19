@@ -17,7 +17,6 @@ describe('search utilities', () => {
     expect(findWordStartRanges('Great helm', 'helm')).toEqual([{ start: 6, end: 10 }]);
     expect(findWordStartRanges('Mail hauberk', 'mail')).toEqual([{ start: 0, end: 4 }]);
     expect(findWordStartRanges('Hose & padding', 'pad')).toEqual([{ start: 7, end: 10 }]);
-    // Mid-word substring should not match
     expect(findWordStartRanges('Mail hauberk', 'berk')).toBeNull();
   });
 

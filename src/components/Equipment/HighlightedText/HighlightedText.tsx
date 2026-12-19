@@ -6,9 +6,6 @@ export interface HighlightedTextProps {
   ranges: readonly HighlightRange[];
 }
 
-/**
- * Renders `text` with matched search ranges wrapped in `<mark>` elements.
- */
 export function HighlightedText({ text, ranges }: HighlightedTextProps) {
   if (!ranges.length) {
     return <>{text}</>;

@@ -31,10 +31,6 @@ function getVisibilityAccessibleText(visibility: PieceVisibility): string | null
   return null;
 }
 
-/**
- * Single equipment piece item inside the Equipment tree (§3.7, §4.4).
- * Encodes state with shape, left bar, text, and ARIA — never colour alone.
- */
 export function EquipmentRow({
   piece,
   layer,

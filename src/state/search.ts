@@ -10,9 +10,7 @@ export interface HighlightRange {
 export interface PieceSearchMatch {
   piece: Piece;
   matchedField: MatchField;
-  /** The exact candidate string that matched (name, altName, or searchTerm) */
   matchedText: string;
-  /** Character index ranges in `matchedText` to wrap in <mark> */
   ranges: HighlightRange[];
 }
 
@@ -26,9 +24,6 @@ export interface EquipmentSearchResult {
 
 const WORD_BOUNDARY_CHAR = /[\s\-/&'’.,()]/;
 
-/**
- * Strip diacritics and lowercase text for accent- and case-insensitive search.
- */
 export function normalizeForSearch(input: string): string {
   return input
     .normalize('NFD')
@@ -38,9 +33,7 @@ export function normalizeForSearch(input: string): string {
 
 interface NormalizedMap {
   normalized: string;
-  /** For each index in `normalized`, the corresponding character index in `original` */
   origStart: number[];
-  /** Exclusive end index in `original` for each character in `normalized` */
   origEnd: number[];
 }
 
@@ -81,15 +74,6 @@ function mergeRanges(ranges: HighlightRange[]): HighlightRange[] {
   return merged;
 }
 
-/**
- * Find word-start match ranges for `normalizedQuery` inside `candidate`.
- *
- * - First checks if the full trimmed query matches starting at any word boundary
- *   (e.g. "great helm" or "helm" in "Great helm").
- * - For multi-word queries, falls back to requiring every token to match the start
- *   of a word in `candidate`.
- * - Returns `null` if there is no match.
- */
 export function findWordStartRanges(
   candidate: string,
   normalizedQuery: string,
@@ -103,7 +87,6 @@ export function findWordStartRanges(
   const isWordStart = (idx: number): boolean =>
     idx === 0 || WORD_BOUNDARY_CHAR.test(normalized[idx - 1]);
 
-  // 1. Direct phrase match at a word start
   let searchFrom = 0;
   while (searchFrom <= normalized.length - trimmed.length) {
     const idx = normalized.indexOf(trimmed, searchFrom);
@@ -119,7 +102,6 @@ export function findWordStartRanges(
     searchFrom = idx + 1;
   }
 
-  // 2. Multi-word token match: every token must match at a word start
   const tokens = trimmed.split(/\s+/).filter(Boolean);
   if (tokens.length > 1) {
     const tokenRanges: HighlightRange[] = [];
@@ -149,10 +131,6 @@ export function findWordStartRanges(
   return null;
 }
 
-/**
- * Check whether an unmatched query corresponds to a warrior's `laterTerms`
- * teaching list (e.g. "plate", "visor", "breastplate", "gauntlet").
- */
 export function findLaterTermNote(
   query: string,
   laterTerms?: LaterTerm[],
@@ -167,8 +145,6 @@ export function findLaterTermNote(
     const termNorm = normalizeForSearch(entry.term).trim();
     if (!termNorm) continue;
 
-    // Exact match, plural match ("plates", "visors"), query contains the term,
-    // or user typed a 3+ char prefix of the term ("plat" -> "plate")
     if (
       normalized === termNorm ||
       normalized === `${termNorm}s` ||
@@ -182,10 +158,6 @@ export function findLaterTermNote(
   return null;
 }
 
-/**
- * Search pieces by name, altNames, and searchTerms with accent/case-insensitive
- * word-start matching, plus teaching empty-state lookup via `laterTerms`.
- */
 export function searchEquipment(
   pieces: readonly Piece[],
   query: string,

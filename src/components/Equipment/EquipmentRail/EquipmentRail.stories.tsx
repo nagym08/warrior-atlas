@@ -202,12 +202,10 @@ export const InteractiveUserFlow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Switch grouping to Layer and back to Zone
     await userEvent.click(canvas.getByRole('button', { name: 'Layer' }));
     await expect(canvas.getByText('Outer layer')).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Zone' }));
 
-    // Search for an alternative name and select via Enter
     const searchbox = canvas.getByRole('searchbox', { name: 'Search equipment' });
     await userEvent.type(searchbox, 'aketon');
     await expect(canvas.getByRole('status')).toHaveTextContent('1 result');
@@ -216,7 +214,6 @@ export const InteractiveUserFlow: Story = {
       canvas.getByRole('treeitem', { name: 'Gambeson, inner layer, torso' }),
     ).toHaveAttribute('aria-selected', 'true');
 
-    // Clear search, collapse rail, then reopen via collapsed search button
     await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }));
     await expect(searchbox).toHaveValue('');
     await userEvent.click(canvas.getByRole('button', { name: 'Collapse equipment list' }));

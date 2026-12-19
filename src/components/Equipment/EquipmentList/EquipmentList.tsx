@@ -70,11 +70,6 @@ function getVisibility(
   return (map as Readonly<Record<string, PieceVisibility>>)[pieceId] ?? 'visible';
 }
 
-/**
- * Grouped, keyboard-accessible equipment tree (§3.7, §4.3–§4.4).
- * Supports Zone or Layer grouping, collapsible groups, search filtering,
- * teaching empty states, roving tabindex, and bidirectional 3D hover sync.
- */
 export function EquipmentList({
   zones,
   layers,
@@ -268,7 +263,6 @@ export function EquipmentList({
     [expandGroup, groups, onSelectPiece],
   );
 
-  // Scroll externally hovered piece (e.g. from 3D mesh hover) into view gently
   useEffect(() => {
     if (!hoveredPieceId || internalHoverRef.current) return;
     const el = nodeRefs.current.get(`piece:${hoveredPieceId}`);
@@ -283,7 +277,6 @@ export function EquipmentList({
     [onHoverPiece],
   );
 
-  // Determine which single node in the tree holds tabIndex={0}
   const rovingKey = useMemo(() => {
     if (activeNodeKey && visibleNodes.some((n) => n.key === activeNodeKey)) {
       return activeNodeKey;

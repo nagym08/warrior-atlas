@@ -15,13 +15,6 @@ export interface EquipmentSearchProps {
   variant?: 'rail' | 'sheet';
 }
 
-/**
- * Equipment filter search input (§3.7).
- * - ArrowDown moves focus into the matching results tree.
- * - Enter selects the first matching result.
- * - Esc clears the query; a second Esc blurs the input.
- * - Announces result counts politely to screen readers.
- */
 export function EquipmentSearch({
   value,
   onChange,

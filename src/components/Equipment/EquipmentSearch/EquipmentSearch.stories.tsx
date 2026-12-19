@@ -112,12 +112,10 @@ export const TypingAndKeyboardShortcuts: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(args.onSelectFirstResult).toHaveBeenCalledTimes(1);
 
-    // First Escape clears query while keeping focus
     await userEvent.keyboard('{Escape}');
     await expect(input).toHaveValue('');
     await expect(input).toHaveFocus();
 
-    // Second Escape leaves the field
     await userEvent.keyboard('{Escape}');
     await expect(input).not.toHaveFocus();
   },

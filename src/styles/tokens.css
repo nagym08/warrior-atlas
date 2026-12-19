@@ -1,34 +1,24 @@
-/* ==========================================================================
-   Warrior Atlas — "Warm Stone Studio" Design Tokens
-   Source of truth: docs/design/ui-design-spec.md (§1.2–§1.5)
-   ========================================================================== */
-
 :root {
-  /* 3D canvas backdrop */
   --canvas-bg-center: #4a433b;
   --canvas-bg-mid: #342e28;
   --canvas-bg-edge: #1f1b17;
   --canvas-floor: rgba(20, 17, 14, 0.55);
 
-  /* UI surfaces */
   --surface-1: #1b1815;
   --surface-2: #26221e;
   --surface-3: #312c27;
   --surface-selected: #2f2819;
   --surface-overlay: rgba(27, 24, 21, 0.92);
 
-  /* Borders */
   --border-subtle: #3d3731;
   --border-strong: #776c5e;
   --border-selected: #6b5630;
 
-  /* Typography colors */
   --text-primary: #f1e9da;
   --text-secondary: #c7bba8;
   --text-muted: #a29682;
   --text-on-accent: #1b1815;
 
-  /* Semantic & highlight accents */
   --accent: #e2b65c;
   --focus: #f4d58d;
   --highlight-hover: #f6eedd;
@@ -37,11 +27,9 @@
   --evidence-reconstructed: #b9a8e6;
   --status-danger: #ee9a84;
 
-  /* Font families */
   --font-serif: 'Source Serif 4', Georgia, serif;
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Type scale (desktop defaults; mobile overrides below) */
   --type-display-size: 28px;
   --type-display-lh: 34px;
   --type-title-size: 28px;
@@ -57,7 +45,6 @@
   --type-cite-size: 12px;
   --type-cite-lh: 16px;
 
-  /* Spacing scale (4px base) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -67,22 +54,18 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Layout dimensions */
   --rail-width: 280px;
   --rail-width-collapsed: 64px;
   --panel-width: 400px;
 
-  /* Radii */
   --radius-control: 8px;
   --radius-card: 10px;
   --radius-panel: 16px;
   --radius-pill: 999px;
 
-  /* Elevation */
   --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.45);
   --focus-halo: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--focus);
 
-  /* Motion */
   --ease-out: ease-out;
   --ease-panel: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-pose: cubic-bezier(0.22, 1, 0.36, 1);

@@ -13,20 +13,15 @@ export interface EquipmentRailProps {
   warrior: Warrior;
   selectedPieceId: string | null;
   hoveredPieceId: string | null;
-  /** Visibility state per piece ('visible' | 'hidden' | 'auto-hidden'). Omitted pieces are visible. */
   visibilityByPieceId?:
     | ReadonlyMap<string, PieceVisibility>
     | Readonly<Record<string, PieceVisibility>>;
   collapsed: boolean;
   groupBy: GroupByMode;
   query: string;
-  /** Display `/` keyboard shortcut hint in the search box (default true) */
   showShortcutHints?: boolean;
-  /** Top brand eyebrow label (default "Warrior Atlas") */
   brandLabel?: string;
-  /** Monogram shown when collapsed (default derived from brandLabel initials, e.g. "WA") */
   monogram?: string;
-  /** Optional external ref to the search input for global `/` shortcut focusing */
   searchInputRef?: RefObject<HTMLInputElement | null>;
   onSelectPiece: (pieceId: string) => void;
   onHoverPiece: (pieceId: string | null) => void;
@@ -55,13 +50,6 @@ function getVisibility(
   return (map as Readonly<Record<string, PieceVisibility>>)[pieceId] ?? 'visible';
 }
 
-/**
- * Docked left equipment sidenav / rail (§2.1, §3.7).
- * - Expanded (280px): Warrior identity header, Zone|Layer switch, search field,
- *   collapsible keyboard tree, and data-driven layer depth legend.
- * - Collapsed (64px): Brand monogram, quick-search button, zone icon buttons with
- *   hidden-piece count badges, and expand toggle.
- */
 export function EquipmentRail({
   warrior,
   selectedPieceId,
@@ -117,7 +105,6 @@ export function EquipmentRail({
     return counts;
   }, [visibilityByPieceId, warrior.pieces]);
 
-  // Execute deferred focus when expanding from collapsed rail search or zone buttons
   useEffect(() => {
     if (collapsed || !pendingFocusAction.current) return;
     const action = pendingFocusAction.current;

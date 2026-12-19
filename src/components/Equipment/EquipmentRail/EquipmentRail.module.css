@@ -15,7 +15,6 @@
   align-items: center;
 }
 
-/* Brand & warrior identity block */
 .brand {
   padding: 22px 20px 16px;
   border-bottom: 1px solid var(--border-subtle);
@@ -58,7 +57,6 @@
   color: var(--text-muted);
 }
 
-/* Equipment controls header */
 .railHead {
   display: flex;
   align-items: center;
@@ -78,7 +76,6 @@
   color: var(--text-secondary);
 }
 
-/* Collapse / icon buttons (40x40 minimum hit target) */
 .iconBtn {
   all: unset;
   box-sizing: border-box;
@@ -107,7 +104,6 @@
   box-shadow: 0 0 0 4px var(--surface-1);
 }
 
-/* Footer depth legend */
 .railFoot {
   border-top: 1px solid var(--border-subtle);
   padding: 12px 20px;
@@ -127,7 +123,6 @@
   gap: 6px;
 }
 
-/* Collapsed rail layout (64px) */
 .monogram {
   margin: 18px 0 14px;
   width: 40px;

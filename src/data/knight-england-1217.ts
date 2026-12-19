@@ -1,12 +1,5 @@
 import type { Warrior } from '@/types/warrior';
 
-/**
- * Sample dataset: English knight, c. 1217, bearing the arms of William Marshal
- * (Battle of Lincoln).
- *
- * NOTE: Sample educational copy & citations derived from docs/design/ui-design-spec.md
- * and docs/design/mockups/index.html. Pending final historian sign-off.
- */
 export const KNIGHT_ENGLAND_1217: Warrior = {
   id: 'knight-england-1217',
   name: 'Knight',

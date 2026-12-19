@@ -1,11 +1,3 @@
-/**
- * Generic Warrior Atlas data schema.
- * Source of truth: docs/design/ui-design-spec.md (§6.1)
- *
- * All UI components consume these types so no piece names, zone counts,
- * or layer counts are hard-coded to a single warrior.
- */
-
 export type Vec3 = [number, number, number];
 
 export interface Transform {
@@ -21,9 +13,7 @@ export interface WarriorEra {
 }
 
 export interface WarriorArmsOf {
-  /** Full historical name and title, e.g. "William Marshal, Earl of Pembroke" */
   person: string;
-  /** Optional concise display name for compact headers, e.g. "William Marshal" */
   shortName?: string;
   lived: string;
   blazon: string;
@@ -44,7 +34,6 @@ export interface WarriorModel {
 export interface WarriorZone {
   id: string;
   label: string;
-  /** Icon identifier (e.g. 'head', 'torso', 'legs', 'held') */
   icon: string;
   order: number;
 }
@@ -52,7 +41,6 @@ export interface WarriorZone {
 export interface WarriorLayer {
   id: string;
   label: string;
-  /** 0 = outermost; supports any number of layers */
   depth: number;
 }
 
@@ -62,7 +50,6 @@ export interface Claim {
   text: string;
   status: ClaimStatus;
   sourceIds?: string[];
-  /** Explanatory basis shown for reconstructed claims */
   basis?: string;
 }
 
@@ -98,14 +85,10 @@ export interface Piece {
   id: string;
   name: string;
   altNames?: string[];
-  /** Extra search synonyms, e.g. "chainmail" */
   searchTerms?: string[];
-  /** Zone IDs this piece occupies; zoneIds[0] is its primary display zone */
   zoneIds: string[];
   layerId: string;
-  /** GLB node names corresponding to this piece */
   meshNames: string[];
-  /** Explicit override for occluded-layer auto-peel rule (§3.8) */
   coveredBy?: string[];
   poses: PiecePoses;
   summary: string;

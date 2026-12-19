@@ -13,10 +13,6 @@ const OPTIONS: ReadonlyArray<{ value: GroupByMode; label: string }> = [
   { value: 'layer', label: 'Layer' },
 ];
 
-/**
- * Segmented Zone | Layer grouping switch (§3.7).
- * Shared between the desktop EquipmentRail and mobile Equipment tab.
- */
 export function GroupBySwitch({
   value,
   onChange,
