@@ -1,0 +1,252 @@
+.rail {
+  width: var(--rail-width);
+  height: 100%;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  overflow: hidden;
+  transition: width var(--motion-base) var(--ease-panel);
+}
+
+.collapsed {
+  width: var(--rail-width-collapsed);
+  align-items: center;
+}
+
+/* Brand & warrior identity block */
+.brand {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex: none;
+}
+
+.eyebrow {
+  font-size: var(--type-eyebrow-size);
+  line-height: var(--type-eyebrow-lh);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.brandEyebrow {
+  color: var(--accent);
+}
+
+.display {
+  margin: 6px 0 2px;
+  font-family: var(--font-serif);
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--text-secondary);
+}
+
+.arms {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+/* Equipment controls header */
+.railHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 14px 10px 6px 20px;
+  flex: none;
+}
+
+.sectionHeading {
+  margin: 0;
+  flex: 1;
+  font-size: var(--type-eyebrow-size);
+  line-height: var(--type-eyebrow-lh);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Segmented Zone | Layer switch */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+}
+
+.segBtn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.segBtn:hover {
+  color: var(--text-primary);
+}
+
+.segBtn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+
+.segBtn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--surface-1);
+}
+
+/* Collapse / icon buttons (40x40 minimum hit target) */
+.iconBtn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.iconBtn:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+
+.iconBtn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--surface-1);
+}
+
+/* Footer depth legend */
+.railFoot {
+  border-top: 1px solid var(--border-subtle);
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+  flex: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Collapsed rail layout (64px) */
+.monogram {
+  margin: 18px 0 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface-selected);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  user-select: none;
+}
+
+.zoneBtn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: 4px 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.zoneBtn:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+
+.zoneBtn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--surface-1);
+}
+
+.badge {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.collapsedBottom {
+  padding-bottom: 12px;
+  flex: none;
+}
