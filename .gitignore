@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+storybook-static/
+.vite/
+coverage/
+
+# OS & editor files
+.DS_Store
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local env files
+.env.local
+.env.*.local
+
+# Asset build caches
+assets/great-helm/.cache/
