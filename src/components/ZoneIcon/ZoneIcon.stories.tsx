@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
+import { IconName } from '@/types/icon';
 import { ZoneIcon } from './ZoneIcon';
 
 const meta: Meta<typeof ZoneIcon> = {
@@ -8,8 +9,14 @@ const meta: Meta<typeof ZoneIcon> = {
   parameters: {
     layout: 'centered',
   },
+  argTypes: {
+    icon: {
+      control: 'select',
+      options: Object.values(IconName),
+    },
+  },
   args: {
-    icon: 'head',
+    icon: IconName.Head,
     size: 22,
   },
 };
@@ -17,15 +24,25 @@ const meta: Meta<typeof ZoneIcon> = {
 export default meta;
 type Story = StoryObj<typeof ZoneIcon>;
 
-export const AllBuiltInZones: Story = {
+export const SingleIcon: Story = {
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg');
+    await expect(svg).not.toBeNull();
+    await expect(svg).toHaveAttribute('aria-hidden', 'true');
+    await expect(svg).toHaveAttribute('width', '22');
+    await expect(svg).toHaveAttribute('height', '22');
+  },
+};
+
+export const AllZones: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 24, alignItems: 'center', color: 'var(--text-secondary)' }}>
       {(
         [
-          ['head', 'Head'],
-          ['torso', 'Torso'],
-          ['legs', 'Legs'],
-          ['held', 'Held & worn'],
+          [IconName.Head, 'Head'],
+          [IconName.Torso, 'Torso'],
+          [IconName.Legs, 'Legs'],
+          [IconName.Held, 'Held & worn'],
         ] as const
       ).map(([icon, label]) => (
         <span key={icon} style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
@@ -47,17 +64,5 @@ export const AllBuiltInZones: Story = {
       await expect(svg).toHaveAttribute('aria-hidden', 'true');
       await expect(svg).toHaveAttribute('width', '22');
     }
-  },
-};
-
-export const FallbackForCustomZone: Story = {
-  args: {
-    icon: 'mount',
-    size: 22,
-  },
-  play: async ({ canvasElement }) => {
-    const svg = canvasElement.querySelector('svg');
-    await expect(svg).not.toBeNull();
-    await expect(svg).toHaveAttribute('aria-hidden', 'true');
   },
 };

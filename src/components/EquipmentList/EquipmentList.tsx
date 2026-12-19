@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react';
 import { type EquipmentSearchResult, type PieceSearchMatch } from '@/state/search';
+import type { IconName } from '@/types/icon';
 import type {
   GroupByMode,
   Piece,
@@ -45,15 +46,23 @@ export interface EquipmentListProps {
   handleRef?: RefObject<EquipmentListHandle | null>;
 }
 
-interface EquipmentGroup {
-  id: string;
-  key: string;
-  label: string;
-  kind: GroupByMode;
-  icon?: string;
-  depth?: number;
-  items: Piece[];
-}
+type EquipmentGroup =
+  | {
+      id: string;
+      key: string;
+      label: string;
+      kind: 'zone';
+      icon: IconName;
+      items: Piece[];
+    }
+  | {
+      id: string;
+      key: string;
+      label: string;
+      kind: 'layer';
+      depth: number;
+      items: Piece[];
+    };
 
 type TreeNodeDescriptor =
   | { key: string; kind: 'group'; groupId: string }
@@ -445,14 +454,14 @@ export function EquipmentList({
                 toggleGroup(group.key);
               }}
             >
-              {group.kind === 'layer' && group.depth !== undefined ? (
+              {group.kind === 'layer' ? (
                 <LayerDepthGlyph
                   depth={group.depth}
                   layerCount={sortedLayers.length}
                   size={16}
                 />
               ) : (
-                <ZoneIcon icon={group.icon ?? 'default'} size={16} />
+                <ZoneIcon icon={group.icon} size={16} />
               )}
               <span className={styles.groupLabel}>{group.label}</span>
               <span className={styles.groupCount} aria-hidden="true">

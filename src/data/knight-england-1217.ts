@@ -1,3 +1,4 @@
+import { IconName } from '@/types/icon';
 import type { Warrior } from '@/types/warrior';
 
 export const KNIGHT_ENGLAND_1217: Warrior = {
@@ -47,10 +48,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
     posterUrl: '/models/knight-poster.svg',
   },
   zones: [
-    { id: 'head', label: 'Head', icon: 'head', order: 0 },
-    { id: 'torso', label: 'Torso', icon: 'torso', order: 1 },
-    { id: 'legs', label: 'Legs', icon: 'legs', order: 2 },
-    { id: 'held', label: 'Held & worn', icon: 'held', order: 3 },
+    { id: 'head', label: 'Head', icon: IconName.Head, order: 0 },
+    { id: 'torso', label: 'Torso', icon: IconName.Torso, order: 1 },
+    { id: 'legs', label: 'Legs', icon: IconName.Legs, order: 2 },
+    { id: 'held', label: 'Held & worn', icon: IconName.Held, order: 3 },
   ],
   layers: [
     { id: 'outer', label: 'Outer', depth: 0 },

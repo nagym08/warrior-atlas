@@ -1,3 +1,5 @@
+import type { IconName } from '@/types/icon';
+
 export type Vec3 = [number, number, number];
 
 export interface Transform {
@@ -34,7 +36,7 @@ export interface WarriorModel {
 export interface WarriorZone {
   id: string;
   label: string;
-  icon: string;
+  icon: IconName;
   order: number;
 }
 
