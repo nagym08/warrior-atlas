@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { EquipmentRail } from '@/components/Equipment';
+import { EquipmentRail } from '@/components/Equipment/EquipmentRail/EquipmentRail';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
 import type { GroupByMode } from '@/types/warrior';
 

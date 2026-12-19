@@ -17,9 +17,9 @@ import type {
   WarriorLayer,
   WarriorZone,
 } from '@/types/warrior';
-import { EquipmentRow } from '../EquipmentRow';
-import { LayerDepthGlyph } from '../LayerDepthGlyph';
-import { ZoneIcon } from '../ZoneIcon';
+import { EquipmentRow } from '../EquipmentRow/EquipmentRow';
+import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
+import { ZoneIcon } from '../ZoneIcon/ZoneIcon';
 import styles from './EquipmentList.module.css';
 
 export interface EquipmentListHandle {

@@ -2,8 +2,8 @@ import { EyeOff } from 'lucide-react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { PieceSearchMatch } from '@/state/search';
 import type { GroupByMode, Piece, PieceVisibility, WarriorLayer } from '@/types/warrior';
-import { HighlightedText } from '../HighlightedText';
-import { LayerDepthGlyph } from '../LayerDepthGlyph';
+import { HighlightedText } from '../HighlightedText/HighlightedText';
+import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
 import styles from './EquipmentRow.module.css';
 
 export interface EquipmentRowProps {

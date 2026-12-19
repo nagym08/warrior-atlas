@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { EquipmentRail, type EquipmentRailProps } from '@/components/Equipment';
+import { EquipmentRail, type EquipmentRailProps } from './EquipmentRail';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
 import type { GroupByMode, PieceVisibility } from '@/types/warrior';
 

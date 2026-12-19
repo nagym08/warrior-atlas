@@ -2,10 +2,10 @@ import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { searchEquipment } from '@/state/search';
 import type { GroupByMode, PieceVisibility, Warrior } from '@/types/warrior';
-import { EquipmentList, type EquipmentListHandle } from '../EquipmentList';
-import { EquipmentSearch } from '../EquipmentSearch';
-import { LayerDepthGlyph } from '../LayerDepthGlyph';
-import { ZoneIcon } from '../ZoneIcon';
+import { EquipmentList, type EquipmentListHandle } from '../EquipmentList/EquipmentList';
+import { EquipmentSearch } from '../EquipmentSearch/EquipmentSearch';
+import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
+import { ZoneIcon } from '../ZoneIcon/ZoneIcon';
 import styles from './EquipmentRail.module.css';
 
 export interface EquipmentRailProps {
