@@ -1,0 +1,87 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 10px 4px 16px;
+  border-radius: var(--radius-control);
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-lh);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.sheet {
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.row:hover,
+.hovered {
+  background: var(--surface-3);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  box-shadow: none;
+  background: var(--surface-3);
+}
+
+.selected {
+  background: var(--surface-selected);
+}
+
+.selected:hover,
+.selected.hovered {
+  background: var(--surface-selected-hover);
+}
+
+.selected::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hidden .name {
+  color: var(--text-muted);
+}
+
+.tag {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: var(--type-cite-size);
+  line-height: var(--type-cite-lh);
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tagSelected {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.matchTerm {
+  font-style: italic;
+}
