@@ -1,0 +1,44 @@
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+}
+
+.button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: calc(var(--radius-control) - 2px);
+  font-size: var(--type-small-size);
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.sheet .button {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.button:hover {
+  color: var(--text-primary);
+}
+
+.button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}

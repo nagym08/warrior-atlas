@@ -1,0 +1,102 @@
+:root {
+  --canvas-bg-center: #4a433b;
+  --canvas-bg-mid: #342e28;
+  --canvas-bg-edge: #1f1b17;
+  --canvas-floor: rgba(20, 17, 14, 0.55);
+
+  --surface-1: #1b1815;
+  --surface-2: #26221e;
+  --surface-3: #312c27;
+  --surface-selected: #2f2819;
+  --surface-selected-hover: #372f1e;
+  --surface-overlay: rgba(27, 24, 21, 0.92);
+
+  --border-subtle: #3d3731;
+  --border-strong: #776c5e;
+  --border-selected: #6b5630;
+
+  --text-primary: #f1e9da;
+  --text-secondary: #c7bba8;
+  --text-muted: #a29682;
+  --text-on-accent: #1b1815;
+
+  --accent: #e2b65c;
+  --focus: #f4d58d;
+  --highlight-hover: #f6eedd;
+  --highlight-select: #e2b65c;
+  --evidence-attested: #7cc3a4;
+  --evidence-reconstructed: #b9a8e6;
+  --status-danger: #ee9a84;
+  --glyph-ring-inactive: #6b6156;
+  --glyph-ring-inverted: rgba(27, 24, 21, 0.45);
+  --glyph-center-inverted: rgba(27, 24, 21, 0.55);
+
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --type-display-size: 28px;
+  --type-display-lh: 34px;
+  --type-title-size: 28px;
+  --type-title-lh: 34px;
+  --type-eyebrow-size: 12px;
+  --type-eyebrow-lh: 16px;
+  --type-body-size: 17px;
+  --type-body-lh: 27px;
+  --type-ui-size: 15px;
+  --type-ui-lh: 20px;
+  --type-small-size: 13px;
+  --type-small-lh: 18px;
+  --type-cite-size: 12px;
+  --type-cite-lh: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --rail-width: 280px;
+  --rail-width-collapsed: 64px;
+  --panel-width: 400px;
+
+  --radius-control: 8px;
+  --radius-card: 10px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+
+  --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.45);
+  --focus-halo: 0 0 0 4px var(--surface-1);
+
+  --ease-out: ease-out;
+  --ease-panel: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pose: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-pose: 700ms;
+  --motion-camera: 900ms;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --type-display-size: 20px;
+    --type-display-lh: 26px;
+    --type-title-size: 24px;
+    --type-title-lh: 30px;
+    --type-body-size: 16px;
+    --type-body-lh: 25px;
+    --type-ui-size: 16px;
+    --type-ui-lh: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 150ms;
+    --motion-pose: 150ms;
+    --motion-camera: 150ms;
+  }
+}
