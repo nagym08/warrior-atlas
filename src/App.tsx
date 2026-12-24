@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import styles from '@/App.module.css';
 import { EquipmentRail } from '@/components/EquipmentRail/EquipmentRail';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
+import { searchEquipment } from '@/state/search';
 import type { GroupByMode } from '@/types/warrior';
 
 export function App() {
@@ -9,10 +11,31 @@ export function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [groupBy, setGroupBy] = useState<GroupByMode>('zone');
   const [query, setQuery] = useState('');
+  const [pendingSearchFocus, setPendingSearchFocus] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const searchResult = useMemo(
+    () =>
+      searchEquipment(
+        KNIGHT_ENGLAND_1217.pieces,
+        query,
+        KNIGHT_ENGLAND_1217.laterTerms,
+      ),
+    [query],
+  );
+
+  useEffect(() => {
+    if (!pendingSearchFocus || collapsed) return;
+    setPendingSearchFocus(false);
+    searchInputRef.current?.focus();
+  }, [collapsed, pendingSearchFocus]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
       const target = event.target as HTMLElement | null;
       const inEditable =
         target &&
@@ -21,7 +44,7 @@ export function App() {
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
-      if (inEditable || event.metaKey || event.ctrlKey || event.altKey) {
+      if (inEditable) {
         return;
       }
 
@@ -31,7 +54,7 @@ export function App() {
       } else if (event.key === '/') {
         event.preventDefault();
         setCollapsed(false);
-        requestAnimationFrame(() => searchInputRef.current?.focus());
+        setPendingSearchFocus(true);
       }
     };
 
@@ -40,20 +63,12 @@ export function App() {
   }, []);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        height: '100vh',
-        width: '100vw',
-        overflow: 'hidden',
-        background:
-          'radial-gradient(ellipse 50% 62% at 58% 46%, var(--canvas-bg-center) 0%, var(--canvas-bg-mid) 48%, var(--canvas-bg-edge) 88%)',
-      }}
-    >
+    <div className={styles.shell}>
       <EquipmentRail
         warrior={KNIGHT_ENGLAND_1217}
         selectedPieceId={selectedPieceId}
         hoveredPieceId={hoveredPieceId}
+        searchResult={searchResult}
         collapsed={collapsed}
         groupBy={groupBy}
         query={query}
@@ -66,7 +81,7 @@ export function App() {
         onGroupByChange={setGroupBy}
         onQueryChange={setQuery}
       />
-      <main style={{ flex: 1 }} aria-label="3D viewport placeholder" />
+      <main className={styles.viewport} aria-label="3D viewport placeholder" />
     </div>
   );
 }
