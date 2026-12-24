@@ -23,6 +23,16 @@ describe('search utilities', () => {
   it('matches accented strings accurately with original character indices', () => {
     expect(findWordStartRanges('Écu', 'ecu')).toEqual([{ start: 0, end: 3 }]);
     expect(findWordStartRanges('Épée', 'epe')).toEqual([{ start: 0, end: 3 }]);
+
+    const decomposed = 'e\u0301cu';
+    const ranges = findWordStartRanges(decomposed, 'ec');
+    expect(ranges).toEqual([{ start: 0, end: 3 }]);
+    expect(decomposed.slice(ranges![0].start, ranges![0].end)).toBe('e\u0301c');
+  });
+
+  it('normalizes raw queries passed directly to findWordStartRanges', () => {
+    expect(findWordStartRanges('Great helm', 'HELM')).toEqual([{ start: 6, end: 10 }]);
+    expect(findWordStartRanges('Écu', 'ÉCU')).toEqual([{ start: 0, end: 3 }]);
   });
 
   it('matches multi-word queries across word starts', () => {

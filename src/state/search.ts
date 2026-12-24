@@ -23,11 +23,13 @@ export interface EquipmentSearchResult {
 }
 
 const WORD_BOUNDARY_CHAR = /[\s\-/&'’.,()]/;
+const COMBINING_MARKS = /[\u0300-\u036f]/g;
+const COMBINING_MARKS_ONLY = /^[\u0300-\u036f]+$/;
 
 export function normalizeForSearch(input: string): string {
   return input
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(COMBINING_MARKS, '')
     .toLowerCase();
 }
 
@@ -42,26 +44,38 @@ function buildNormalizedMap(original: string): NormalizedMap {
   const origStart: number[] = [];
   const origEnd: number[] = [];
 
-  for (let i = 0; i < original.length; i += 1) {
-    const ch = original[i];
+  let i = 0;
+  while (i < original.length) {
+    const codePoint = original.codePointAt(i);
+    const step = codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
+    const ch = original.slice(i, i + step);
     const clean = ch
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(COMBINING_MARKS, '')
       .toLowerCase();
-    for (let j = 0; j < clean.length; j += 1) {
-      normalized += clean[j];
-      origStart.push(i);
-      origEnd.push(i + 1);
+
+    if (clean.length === 0) {
+      if (COMBINING_MARKS_ONLY.test(ch) && origEnd.length > 0) {
+        origEnd[origEnd.length - 1] = i + step;
+      }
+    } else {
+      for (let j = 0; j < clean.length; j += 1) {
+        normalized += clean[j];
+        origStart.push(i);
+        origEnd.push(i + step);
+      }
     }
+
+    i += step;
   }
 
   return { normalized, origStart, origEnd };
 }
 
-function mergeRanges(ranges: HighlightRange[]): HighlightRange[] {
-  if (ranges.length <= 1) return ranges;
+function mergeRanges(ranges: readonly HighlightRange[]): HighlightRange[] {
+  if (ranges.length === 0) return [];
   const sorted = [...ranges].sort((a, b) => a.start - b.start);
-  const merged: HighlightRange[] = [sorted[0]];
+  const merged: HighlightRange[] = [{ ...sorted[0] }];
   for (let i = 1; i < sorted.length; i += 1) {
     const prev = merged[merged.length - 1];
     const curr = sorted[i];
@@ -74,61 +88,61 @@ function mergeRanges(ranges: HighlightRange[]): HighlightRange[] {
   return merged;
 }
 
-export function findWordStartRanges(
+function findWordStartMatch(
+  map: NormalizedMap,
+  needle: string,
+): HighlightRange | null {
+  const { normalized, origStart, origEnd } = map;
+  let pos = 0;
+
+  while (pos <= normalized.length - needle.length) {
+    const idx = normalized.indexOf(needle, pos);
+    if (idx === -1) break;
+    if (idx === 0 || WORD_BOUNDARY_CHAR.test(normalized[idx - 1])) {
+      return {
+        start: origStart[idx],
+        end: origEnd[idx + needle.length - 1],
+      };
+    }
+    pos = idx + 1;
+  }
+
+  return null;
+}
+
+function findWordStartRangesNormalized(
   candidate: string,
   normalizedQuery: string,
 ): HighlightRange[] | null {
-  const trimmed = normalizedQuery.trim();
-  if (!trimmed) return [];
+  if (!normalizedQuery) return [];
 
   const map = buildNormalizedMap(candidate);
-  const { normalized, origStart, origEnd } = map;
-
-  const isWordStart = (idx: number): boolean =>
-    idx === 0 || WORD_BOUNDARY_CHAR.test(normalized[idx - 1]);
-
-  let searchFrom = 0;
-  while (searchFrom <= normalized.length - trimmed.length) {
-    const idx = normalized.indexOf(trimmed, searchFrom);
-    if (idx === -1) break;
-    if (isWordStart(idx)) {
-      return [
-        {
-          start: origStart[idx],
-          end: origEnd[idx + trimmed.length - 1],
-        },
-      ];
-    }
-    searchFrom = idx + 1;
+  const phraseMatch = findWordStartMatch(map, normalizedQuery);
+  if (phraseMatch) {
+    return [phraseMatch];
   }
 
-  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
   if (tokens.length > 1) {
     const tokenRanges: HighlightRange[] = [];
     for (const token of tokens) {
-      let matchedToken = false;
-      let pos = 0;
-      while (pos <= normalized.length - token.length) {
-        const idx = normalized.indexOf(token, pos);
-        if (idx === -1) break;
-        if (isWordStart(idx)) {
-          tokenRanges.push({
-            start: origStart[idx],
-            end: origEnd[idx + token.length - 1],
-          });
-          matchedToken = true;
-          break;
-        }
-        pos = idx + 1;
-      }
-      if (!matchedToken) {
+      const match = findWordStartMatch(map, token);
+      if (!match) {
         return null;
       }
+      tokenRanges.push(match);
     }
     return mergeRanges(tokenRanges);
   }
 
   return null;
+}
+
+export function findWordStartRanges(
+  candidate: string,
+  query: string,
+): HighlightRange[] | null {
+  return findWordStartRangesNormalized(candidate, normalizeForSearch(query).trim());
 }
 
 export function findLaterTermNote(
@@ -188,7 +202,7 @@ export function searchEquipment(
   }
 
   for (const piece of pieces) {
-    const nameRanges = findWordStartRanges(piece.name, normalizedQuery);
+    const nameRanges = findWordStartRangesNormalized(piece.name, normalizedQuery);
     if (nameRanges) {
       const match: PieceSearchMatch = {
         piece,
@@ -203,7 +217,7 @@ export function searchEquipment(
 
     let foundAlt: PieceSearchMatch | null = null;
     for (const alt of piece.altNames ?? []) {
-      const altRanges = findWordStartRanges(alt, normalizedQuery);
+      const altRanges = findWordStartRangesNormalized(alt, normalizedQuery);
       if (altRanges) {
         foundAlt = {
           piece,
@@ -221,7 +235,7 @@ export function searchEquipment(
     }
 
     for (const term of piece.searchTerms ?? []) {
-      const termRanges = findWordStartRanges(term, normalizedQuery);
+      const termRanges = findWordStartRangesNormalized(term, normalizedQuery);
       if (termRanges) {
         const match: PieceSearchMatch = {
           piece,

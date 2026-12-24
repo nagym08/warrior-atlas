@@ -48,12 +48,20 @@ export interface WarriorLayer {
 
 export type ClaimStatus = 'attested' | 'reconstructed';
 
-export interface Claim {
+export interface AttestedClaim {
   text: string;
-  status: ClaimStatus;
-  sourceIds?: string[];
-  basis?: string;
+  status: 'attested';
+  sourceIds: string[];
 }
+
+export interface ReconstructedClaim {
+  text: string;
+  status: 'reconstructed';
+  basis: string;
+  sourceIds?: string[];
+}
+
+export type Claim = AttestedClaim | ReconstructedClaim;
 
 export type TradeoffAxis =
   | 'protection'
@@ -88,7 +96,7 @@ export interface Piece {
   name: string;
   altNames?: string[];
   searchTerms?: string[];
-  zoneIds: string[];
+  zoneIds: readonly [string, ...string[]];
   layerId: string;
   meshNames: string[];
   coveredBy?: string[];
@@ -136,3 +144,5 @@ export interface Warrior {
 export type GroupByMode = 'zone' | 'layer';
 
 export type PieceVisibility = 'visible' | 'hidden' | 'auto-hidden';
+
+export type VisibilityByPieceId = Readonly<Record<string, PieceVisibility>>;

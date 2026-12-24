@@ -52,3 +52,21 @@ export const NoRanges: Story = {
     await expect(canvasElement).toHaveTextContent('Mail hauberk');
   },
 };
+
+export const UnsortedAndOverlappingRanges: Story = {
+  args: {
+    text: 'Sword & belt',
+    ranges: [
+      { start: 8, end: 12 },
+      { start: 0, end: 5 },
+      { start: 3, end: 7 },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement).toHaveTextContent('Sword & belt');
+    const marks = Array.from(canvasElement.querySelectorAll('mark')).map(
+      (node) => node.textContent,
+    );
+    await expect(marks).toEqual(['Sword &', 'belt']);
+  },
+};
