@@ -89,6 +89,8 @@ export const ActiveQueryWithResults: Story = {
 export const TypingAndKeyboardShortcuts: Story = {
   render: (args) => (
     <ControlledSearch
+      key={args.value}
+      initialValue={args.value}
       resultCount={2}
       showShortcutHint={args.showShortcutHint}
       variant={args.variant}

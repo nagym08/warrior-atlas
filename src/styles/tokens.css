@@ -8,6 +8,7 @@
   --surface-2: #26221e;
   --surface-3: #312c27;
   --surface-selected: #2f2819;
+  --surface-selected-hover: #372f1e;
   --surface-overlay: rgba(27, 24, 21, 0.92);
 
   --border-subtle: #3d3731;
@@ -26,6 +27,9 @@
   --evidence-attested: #7cc3a4;
   --evidence-reconstructed: #b9a8e6;
   --status-danger: #ee9a84;
+  --glyph-ring-inactive: #6b6156;
+  --glyph-ring-inverted: rgba(27, 24, 21, 0.45);
+  --glyph-center-inverted: rgba(27, 24, 21, 0.55);
 
   --font-serif: 'Source Serif 4', Georgia, serif;
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -64,7 +68,7 @@
   --radius-pill: 999px;
 
   --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.45);
-  --focus-halo: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--focus);
+  --focus-halo: 0 0 0 4px var(--surface-1);
 
   --ease-out: ease-out;
   --ease-panel: cubic-bezier(0.2, 0.8, 0.2, 1);

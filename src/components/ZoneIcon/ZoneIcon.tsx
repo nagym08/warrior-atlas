@@ -4,6 +4,7 @@ import HeldIcon from '@/assets/icons/held.svg?react';
 import LegsIcon from '@/assets/icons/legs.svg?react';
 import TorsoIcon from '@/assets/icons/torso.svg?react';
 import { IconName } from '@/types/icon';
+import styles from './ZoneIcon.module.css';
 
 const ICON_COMPONENTS: Record<IconName, ComponentType<SVGProps<SVGSVGElement>>> = {
   [IconName.Head]: HeadIcon,
@@ -25,8 +26,7 @@ export function ZoneIcon({ icon, size = 18, className }: ZoneIconProps) {
     <SvgIcon
       width={size}
       height={size}
-      className={className}
-      style={{ flex: 'none', display: 'block' }}
+      className={className ? `${styles.icon} ${className}` : styles.icon}
       aria-hidden="true"
     />
   );

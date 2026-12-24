@@ -6,7 +6,7 @@
   margin: 2px var(--space-3) 6px var(--space-4);
   padding: 0 var(--space-2) 0 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text-muted);
   transition:
@@ -22,6 +22,7 @@
 .sheet {
   height: 44px;
   margin: 0 0 var(--space-2);
+  padding-right: var(--space-1);
 }
 
 .icon {
@@ -66,16 +67,18 @@
 
 .count {
   flex: none;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--type-cite-size);
+  line-height: var(--type-cite-lh);
   color: var(--text-muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .clearBtn {
-  all: unset;
-  box-sizing: border-box;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -84,10 +87,14 @@
   height: 24px;
   border-radius: 6px;
   color: var(--text-secondary);
-  cursor: pointer;
   transition:
     background-color var(--motion-fast) var(--ease-out),
     color var(--motion-fast) var(--ease-out);
+}
+
+.sheet .clearBtn {
+  width: 36px;
+  height: 36px;
 }
 
 .clearBtn:hover {
@@ -96,7 +103,6 @@
 }
 
 .clearBtn:focus-visible {
-  outline: 2px solid var(--focus);
   outline-offset: 1px;
   box-shadow: none;
 }

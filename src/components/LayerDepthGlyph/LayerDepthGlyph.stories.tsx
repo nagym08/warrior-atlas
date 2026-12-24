@@ -82,7 +82,28 @@ export const InvertedOnAccent: Story = {
   play: async ({ canvasElement }) => {
     const svgs = canvasElement.querySelectorAll('svg');
     await expect(svgs).toHaveLength(3);
-    await expect(svgs[0].querySelector('circle')).toHaveAttribute('stroke', '#1B1815');
+    await expect(svgs[0].querySelector('circle')).toHaveAttribute(
+      'stroke',
+      'var(--text-on-accent)',
+    );
+  },
+};
+
+export const FiveLayersNoOverlap: Story = {
+  args: {
+    depth: 3,
+    layerCount: 5,
+    size: 24,
+  },
+  play: async ({ canvasElement }) => {
+    const circles = Array.from(canvasElement.querySelectorAll('circle'));
+    await expect(circles).toHaveLength(5);
+    const innermostRing = circles[3];
+    const centerDot = circles[4];
+    const ringRadius = Number(innermostRing.getAttribute('r'));
+    const ringStroke = Number(innermostRing.getAttribute('stroke-width'));
+    const centerRadius = Number(centerDot.getAttribute('r'));
+    await expect(ringRadius - ringStroke / 2).toBeGreaterThan(centerRadius);
   },
 };
 

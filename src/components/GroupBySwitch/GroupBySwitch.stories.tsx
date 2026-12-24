@@ -62,6 +62,7 @@ export const LayerSelected: Story = {
 export const InteractiveToggle: Story = {
   render: (args) => (
     <ControlledGroupBySwitch
+      key={args.value}
       value={args.value}
       variant={args.variant}
       ariaLabel={args.ariaLabel}

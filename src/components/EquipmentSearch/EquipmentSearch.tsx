@@ -34,9 +34,9 @@ export function EquipmentSearch({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
-      if (value.length > 0) {
-        event.preventDefault();
-        event.stopPropagation();
+      event.preventDefault();
+      event.stopPropagation();
+      if (hasQuery || value.length > 0) {
         onChange('');
       } else {
         event.currentTarget.blur();
@@ -64,12 +64,12 @@ export function EquipmentSearch({
     <div
       className={`${styles.search} ${variant === 'sheet' ? styles.sheet : ''}`}
       role="search"
+      aria-label="Equipment search"
     >
       <Search size={16} strokeWidth={1.7} className={styles.icon} aria-hidden="true" />
       <input
         ref={inputRef}
         type="search"
-        role="searchbox"
         className={styles.input}
         value={value}
         onChange={(event) => onChange(event.target.value)}
