@@ -105,6 +105,11 @@ export const FilteredSearchResults: Story = {
     await expect(canvas.getByText('Torso')).toBeInTheDocument();
     await expect(canvas.getByText('Legs')).toBeInTheDocument();
     await expect(canvasElement.querySelectorAll('mark')).toHaveLength(3);
+
+    const headGroup = canvas.getByRole('treeitem', { name: 'Head, 1 piece' });
+    await userEvent.click(headGroup);
+    await expect(headGroup).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getByText('coif', { exact: false })).toBeInTheDocument();
   },
 };
 
@@ -147,6 +152,9 @@ export const KeyboardTreeNavigation: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(headGroup).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText('Great helm')).toBeInTheDocument();
+
+    headGroup.blur();
+    await expect(args.onHoverPiece).toHaveBeenLastCalledWith(null);
   },
 };
 

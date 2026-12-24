@@ -1,7 +1,11 @@
 import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { searchEquipment } from '@/state/search';
-import type { GroupByMode, PieceVisibility, Warrior } from '@/types/warrior';
+import type {
+  GroupByMode,
+  VisibilityByPieceId,
+  Warrior,
+} from '@/types/warrior';
 import { EquipmentList, type EquipmentListHandle } from '../EquipmentList/EquipmentList';
 import { EquipmentSearch } from '../EquipmentSearch/EquipmentSearch';
 import { GroupBySwitch } from '../GroupBySwitch/GroupBySwitch';
@@ -13,9 +17,7 @@ export interface EquipmentRailProps {
   warrior: Warrior;
   selectedPieceId: string | null;
   hoveredPieceId: string | null;
-  visibilityByPieceId?:
-    | ReadonlyMap<string, PieceVisibility>
-    | Readonly<Record<string, PieceVisibility>>;
+  visibilityByPieceId?: VisibilityByPieceId;
   collapsed: boolean;
   groupBy: GroupByMode;
   query: string;
@@ -42,12 +44,8 @@ function deriveMonogram(label: string): string {
 function getVisibility(
   map: EquipmentRailProps['visibilityByPieceId'],
   pieceId: string,
-): PieceVisibility {
-  if (!map) return 'visible';
-  if (map instanceof Map) {
-    return map.get(pieceId) ?? 'visible';
-  }
-  return (map as Readonly<Record<string, PieceVisibility>>)[pieceId] ?? 'visible';
+) {
+  return map?.[pieceId] ?? 'visible';
 }
 
 export function EquipmentRail({
@@ -247,7 +245,7 @@ export function EquipmentRail({
           onQueryChange('');
           effectiveSearchRef.current?.focus();
         }}
-        handleRef={listHandleRef}
+        ref={listHandleRef}
       />
 
       <footer className={styles.railFoot} aria-label="Layer depth legend">
