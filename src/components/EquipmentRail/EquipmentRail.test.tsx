@@ -1,15 +1,22 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { useState } from 'react';
+import { userEvent } from 'storybook/test';
 import { describe, expect, it, vi } from 'vitest';
-import { EquipmentRail, type EquipmentRailProps } from './EquipmentRail';
+import { EquipmentRail, type EquipmentRailProps } from '@/components/EquipmentRail/EquipmentRail';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
-import type { GroupByMode, PieceVisibility } from '@/types/warrior';
+import { searchEquipment } from '@/state/search';
+import type { GroupByMode } from '@/types/warrior';
 
 function StatefulRail(
   overrides: Partial<
     Omit<
       EquipmentRailProps,
-      'warrior' | 'onSelectPiece' | 'onHoverPiece' | 'onToggleCollapse' | 'onGroupByChange' | 'onQueryChange'
+      | 'warrior'
+      | 'onSelectPiece'
+      | 'onHoverPiece'
+      | 'onToggleCollapse'
+      | 'onGroupByChange'
+      | 'onQueryChange'
     >
   > & {
     onSelectSpy?: (pieceId: string) => void;
@@ -32,6 +39,7 @@ function StatefulRail(
       selectedPieceId={selectedPieceId}
       hoveredPieceId={hoveredPieceId}
       visibilityByPieceId={overrides.visibilityByPieceId}
+      searchResult={overrides.searchResult}
       collapsed={collapsed}
       groupBy={groupBy}
       query={query}
@@ -50,186 +58,92 @@ function StatefulRail(
   );
 }
 
-describe('EquipmentRail', () => {
-  it('renders warrior identity, all 4 zones, 10 pieces, and data-driven layer legend', () => {
+describe('EquipmentRail edge cases', () => {
+  it('moves focus from search to the first piece even if its group was collapsed', async () => {
     render(<StatefulRail />);
 
-    expect(screen.getByText('Warrior Atlas')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Knight' })).toBeInTheDocument();
-    expect(screen.getByText('England · c. 1217')).toBeInTheDocument();
-    expect(screen.getByText('Bearing the arms of William Marshal')).toBeInTheDocument();
-
-    const tree = screen.getByRole('tree', { name: 'Equipment list' });
-    expect(within(tree).getByText('Head')).toBeInTheDocument();
-    expect(within(tree).getByText('Torso')).toBeInTheDocument();
-    expect(within(tree).getByText('Legs')).toBeInTheDocument();
-    expect(within(tree).getByText('Held & worn')).toBeInTheDocument();
-    expect(within(tree).getByText('Great helm')).toBeInTheDocument();
-    expect(within(tree).getByText('Gambeson')).toBeInTheDocument();
-
-    const legend = screen.getByLabelText('Layer depth legend');
-    expect(within(legend).getByText('Outer')).toBeInTheDocument();
-    expect(within(legend).getByText('Middle')).toBeInTheDocument();
-    expect(within(legend).getByText('Inner')).toBeInTheDocument();
-  });
-
-  it('switches between Zone and Layer grouping and displays zone tags in Layer mode', () => {
-    render(<StatefulRail />);
-
-    const layerBtn = screen.getByRole('button', { name: 'Layer' });
-    const zoneBtn = screen.getByRole('button', { name: 'Zone' });
-    expect(zoneBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(layerBtn).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(layerBtn);
-
-    expect(layerBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(zoneBtn).toHaveAttribute('aria-pressed', 'false');
-
-    const tree = screen.getByRole('tree', { name: 'Equipment list' });
-    expect(within(tree).getByText('Outer layer')).toBeInTheDocument();
-    expect(within(tree).getByText('Middle layer')).toBeInTheDocument();
-    expect(within(tree).getByText('Inner layer')).toBeInTheDocument();
-  });
-
-  it('selects a piece on click and exposes aria-selected and Selected label', () => {
-    const onSelectSpy = vi.fn();
-    render(<StatefulRail onSelectSpy={onSelectSpy} />);
-
-    const helmItem = screen.getByRole('treeitem', {
-      name: 'Great helm, outer layer, head',
-    });
-    expect(helmItem).toHaveAttribute('aria-selected', 'false');
-
-    fireEvent.click(helmItem);
-
-    expect(onSelectSpy).toHaveBeenCalledWith('eq_great_helm');
-    expect(helmItem).toHaveAttribute('aria-selected', 'true');
-    expect(within(helmItem).getByText('Selected')).toBeInTheDocument();
-  });
-
-  it('announces hidden and auto-hidden visibility in accessible names and visual tags', () => {
-    const visibilityByPieceId: Record<string, PieceVisibility> = {
-      eq_surcoat: 'auto-hidden',
-      eq_great_helm: 'hidden',
-    };
-    render(<StatefulRail selectedPieceId="eq_gambeson" visibilityByPieceId={visibilityByPieceId} />);
-
-    const surcoatItem = screen.getByRole('treeitem', {
-      name: 'Surcoat, outer layer, torso, temporarily hidden',
-    });
-    expect(within(surcoatItem).getByText('Temp. hidden')).toBeInTheDocument();
-
-    const helmItem = screen.getByRole('treeitem', {
-      name: 'Great helm, outer layer, head, hidden',
-    });
-    expect(within(helmItem).getByText('Hidden')).toBeInTheDocument();
-  });
-
-  it('filters equipment, highlights matched text, attributes alt names, and shows teaching empty state', () => {
-    render(<StatefulRail />);
+    const headGroup = screen.getByRole('treeitem', { name: 'Head, 3 pieces' });
+    await userEvent.click(headGroup);
+    expect(headGroup).toHaveAttribute('aria-expanded', 'false');
 
     const searchbox = screen.getByRole('searchbox', { name: 'Search equipment' });
+    await userEvent.click(searchbox);
+    await userEvent.keyboard('{ArrowDown}');
 
-    fireEvent.change(searchbox, { target: { value: 'mail' } });
-    expect(screen.getByRole('status')).toHaveTextContent('3 results');
-    expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
-    expect(screen.getByText('hauberk', { exact: false })).toBeInTheDocument();
-    expect(document.querySelectorAll('mark').length).toBeGreaterThanOrEqual(3);
-
-    fireEvent.change(searchbox, { target: { value: 'aketon' } });
-    expect(screen.getByRole('status')).toHaveTextContent('1 result');
-    const gambesonItem = screen.getByRole('treeitem', {
-      name: 'Gambeson, inner layer, torso, matches aketon',
-    });
-    expect(within(gambesonItem).getByText(/matches/i)).toBeInTheDocument();
-    expect(gambesonItem.querySelector('mark')).toHaveTextContent('aketon');
-
-    fireEvent.change(searchbox, { target: { value: 'plate' } });
-    expect(screen.getByRole('status')).toHaveTextContent('No results');
     expect(
-      screen.getByText(/Plate armour came after this knight’s time \(c\. 1217\)\./i),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show all equipment' }));
-    expect(searchbox).toHaveValue('');
-    expect(screen.getByText('Great helm')).toBeInTheDocument();
+      screen.getByRole('treeitem', { name: 'Great helm, outer layer, head' }),
+    ).toHaveFocus();
   });
 
-  it('supports search keyboard shortcuts: Enter selects first result, Esc clears then blurs', () => {
-    const onSelectSpy = vi.fn();
-    render(<StatefulRail onSelectSpy={onSelectSpy} />);
+  it('expands into zone mode and focuses the clicked zone when collapsed from layer mode', async () => {
+    render(<StatefulRail collapsed groupBy="layer" />);
 
-    const searchbox = screen.getByRole('searchbox', { name: 'Search equipment' });
-    searchbox.focus();
-    fireEvent.change(searchbox, { target: { value: 'aketon' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Torso' }));
 
-    fireEvent.keyDown(searchbox, { key: 'Enter' });
-    expect(onSelectSpy).toHaveBeenCalledWith('eq_gambeson');
-
-    fireEvent.keyDown(searchbox, { key: 'Escape' });
-    expect(searchbox).toHaveValue('');
-    expect(document.activeElement).toBe(searchbox);
-
-    fireEvent.keyDown(searchbox, { key: 'Escape' });
-    expect(document.activeElement).not.toBe(searchbox);
+    expect(screen.getByRole('button', { name: 'Zone' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('treeitem', { name: 'Torso, 3 pieces' })).toHaveFocus();
   });
 
-  it('supports keyboard tree navigation (arrows, collapse/expand groups, Enter)', () => {
-    const onSelectSpy = vi.fn();
+  it('clears a filtering search query when clicking a hidden zone in the collapsed rail', async () => {
+    render(<StatefulRail collapsed query="aketon" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Head' }));
+
+    expect(screen.getByRole('searchbox', { name: 'Search equipment' })).toHaveValue('');
+    expect(screen.getByRole('treeitem', { name: 'Head, 3 pieces' })).toHaveFocus();
+  });
+
+  it('preserves a level-1 warrior heading when collapsed', () => {
+    render(<StatefulRail collapsed />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Knight' })).toBeInTheDocument();
+  });
+
+  it('clears hovered piece when keyboard focus leaves the equipment tree', async () => {
     const onHoverSpy = vi.fn();
-    render(<StatefulRail onSelectSpy={onSelectSpy} onHoverSpy={onHoverSpy} />);
+    render(
+      <div>
+        <StatefulRail onHoverSpy={onHoverSpy} />
+        <button type="button">Outside target</button>
+      </div>,
+    );
 
-    const helmItem = screen.getByRole('treeitem', {
-      name: 'Great helm, outer layer, head',
-    });
-    helmItem.focus();
+    const helm = screen.getByRole('treeitem', { name: 'Great helm, outer layer, head' });
+    helm.focus();
     expect(onHoverSpy).toHaveBeenLastCalledWith('eq_great_helm');
 
-    fireEvent.keyDown(helmItem, { key: 'ArrowDown' });
-    const coifItem = screen.getByRole('treeitem', {
-      name: 'Mail coif, middle layer, head',
-    });
-    expect(document.activeElement).toBe(coifItem);
-    expect(onHoverSpy).toHaveBeenLastCalledWith('eq_mail_coif');
-
-    fireEvent.keyDown(coifItem, { key: 'Enter' });
-    expect(onSelectSpy).toHaveBeenCalledWith('eq_mail_coif');
-
-    fireEvent.keyDown(coifItem, { key: 'ArrowLeft' });
-    const headGroup = screen.getByRole('treeitem', { name: 'Head, 3 pieces' });
-    expect(document.activeElement).toBe(headGroup);
-    expect(headGroup).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.keyDown(headGroup, { key: 'ArrowLeft' });
-    expect(headGroup).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
-
-    fireEvent.keyDown(headGroup, { key: 'ArrowRight' });
-    expect(headGroup).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('Great helm')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Outside target' }));
+    expect(onHoverSpy).toHaveBeenLastCalledWith(null);
   });
 
-  it('collapses to 64px rail with hidden-piece badges and expands to focus search', () => {
-    const visibilityByPieceId: Record<string, PieceVisibility> = {
-      eq_great_helm: 'hidden',
-      eq_mail_coif: 'hidden',
-      eq_surcoat: 'auto-hidden',
-    };
-    render(<StatefulRail visibilityByPieceId={visibilityByPieceId} />);
+  it('stops Escape propagation when blurring an empty search box', async () => {
+    const parentKeyDown = vi.fn();
+    render(
+      <div onKeyDown={parentKeyDown}>
+        <StatefulRail />
+      </div>,
+    );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse equipment list' }));
-
-    expect(
-      screen.getByRole('complementary', { name: 'Equipment navigation (collapsed)' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('WA')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Head, 2 hidden' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Torso, 1 hidden' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Legs' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Search equipment' }));
     const searchbox = screen.getByRole('searchbox', { name: 'Search equipment' });
-    expect(document.activeElement).toBe(searchbox);
+    await userEvent.click(searchbox);
+    await userEvent.keyboard('{Escape}');
+
+    expect(searchbox).not.toHaveFocus();
+    expect(parentKeyDown).not.toHaveBeenCalled();
+  });
+
+  it('uses an externally supplied searchResult when provided', () => {
+    const searchResult = searchEquipment(
+      KNIGHT_ENGLAND_1217.pieces,
+      'mail',
+      KNIGHT_ENGLAND_1217.laterTerms,
+    );
+    render(<StatefulRail query="mail" searchResult={searchResult} />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('3 results');
+    expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
   });
 });

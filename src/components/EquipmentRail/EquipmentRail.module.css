@@ -15,6 +15,14 @@
   align-items: center;
 }
 
+.expandedContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: var(--rail-width);
+}
+
 .brand {
   padding: 22px 20px 16px;
   border-bottom: 1px solid var(--border-subtle);
@@ -52,8 +60,8 @@
 
 .arms {
   margin: 2px 0 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--type-cite-size);
+  line-height: var(--type-cite-lh);
   color: var(--text-muted);
 }
 
@@ -77,16 +85,17 @@
 }
 
 .iconBtn {
-  all: unset;
-  box-sizing: border-box;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
-  cursor: pointer;
   flex: none;
   transition:
     background-color var(--motion-fast) var(--ease-out),
@@ -98,12 +107,6 @@
   color: var(--text-primary);
 }
 
-.iconBtn:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--surface-1);
-}
-
 .railFoot {
   border-top: 1px solid var(--border-subtle);
   padding: 12px 20px;
@@ -111,8 +114,8 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   align-items: center;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--type-cite-size);
+  line-height: var(--type-cite-lh);
   color: var(--text-muted);
   flex: none;
 }
@@ -127,7 +130,7 @@
   margin: 18px 0 14px;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--surface-selected);
   border: 1px solid var(--accent);
   color: var(--accent);
@@ -142,18 +145,19 @@
 }
 
 .zoneBtn {
-  all: unset;
-  box-sizing: border-box;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
   position: relative;
   width: 44px;
   height: 44px;
   margin: 4px 0;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  cursor: pointer;
   flex: none;
   transition:
     background-color var(--motion-fast) var(--ease-out),
@@ -165,12 +169,6 @@
   color: var(--text-primary);
 }
 
-.zoneBtn:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--surface-1);
-}
-
 .badge {
   position: absolute;
   right: 2px;
@@ -178,7 +176,7 @@
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface-3);
   border: 1px solid var(--border-strong);
   color: var(--text-secondary);

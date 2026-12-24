@@ -1,16 +1,20 @@
 import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { searchEquipment } from '@/state/search';
-import type {
-  GroupByMode,
-  VisibilityByPieceId,
-  Warrior,
-} from '@/types/warrior';
-import { EquipmentList, type EquipmentListHandle } from '../EquipmentList/EquipmentList';
-import { EquipmentSearch } from '../EquipmentSearch/EquipmentSearch';
-import { GroupBySwitch } from '../GroupBySwitch/GroupBySwitch';
-import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
-import { ZoneIcon } from '../ZoneIcon/ZoneIcon';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  EquipmentList,
+  type EquipmentListHandle,
+} from '@/components/EquipmentList/EquipmentList';
+import { EquipmentSearch } from '@/components/EquipmentSearch/EquipmentSearch';
+import { GroupBySwitch } from '@/components/GroupBySwitch/GroupBySwitch';
+import { LayerDepthGlyph } from '@/components/LayerDepthGlyph/LayerDepthGlyph';
+import { ZoneIcon } from '@/components/ZoneIcon/ZoneIcon';
+import {
+  countHiddenPiecesByZone,
+  sortLayers,
+  sortZones,
+} from '@/state/equipmentGrouping';
+import { searchEquipment, type EquipmentSearchResult } from '@/state/search';
+import type { GroupByMode, VisibilityByPieceId, Warrior } from '@/types/warrior';
 import styles from './EquipmentRail.module.css';
 
 export interface EquipmentRailProps {
@@ -18,6 +22,7 @@ export interface EquipmentRailProps {
   selectedPieceId: string | null;
   hoveredPieceId: string | null;
   visibilityByPieceId?: VisibilityByPieceId;
+  searchResult?: EquipmentSearchResult;
   collapsed: boolean;
   groupBy: GroupByMode;
   query: string;
@@ -33,6 +38,8 @@ export interface EquipmentRailProps {
   className?: string;
 }
 
+type PendingFocusTarget = { type: 'search' } | { type: 'zone'; zoneId: string };
+
 function deriveMonogram(label: string): string {
   const words = label.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
@@ -41,18 +48,12 @@ function deriveMonogram(label: string): string {
   return label.slice(0, 2).toUpperCase() || 'WA';
 }
 
-function getVisibility(
-  map: EquipmentRailProps['visibilityByPieceId'],
-  pieceId: string,
-) {
-  return map?.[pieceId] ?? 'visible';
-}
-
 export function EquipmentRail({
   warrior,
   selectedPieceId,
   hoveredPieceId,
   visibilityByPieceId,
+  searchResult,
   collapsed,
   groupBy,
   query,
@@ -70,50 +71,44 @@ export function EquipmentRail({
   const internalSearchRef = useRef<HTMLInputElement | null>(null);
   const effectiveSearchRef = searchInputRef ?? internalSearchRef;
   const listHandleRef = useRef<EquipmentListHandle | null>(null);
-  const pendingFocusAction = useRef<
-    { type: 'search' } | { type: 'zone'; zoneId: string } | null
-  >(null);
+  const [pendingFocus, setPendingFocus] = useState<PendingFocusTarget | null>(null);
 
-  const sortedZones = useMemo(
-    () => [...warrior.zones].sort((a, b) => a.order - b.order),
-    [warrior.zones],
+  const sortedZones = useMemo(() => sortZones(warrior.zones), [warrior.zones]);
+  const sortedLayers = useMemo(() => sortLayers(warrior.layers), [warrior.layers]);
+
+  const resolvedSearchResult = useMemo(
+    () =>
+      searchResult ?? searchEquipment(warrior.pieces, query, warrior.laterTerms),
+    [query, searchResult, warrior.laterTerms, warrior.pieces],
   );
 
-  const sortedLayers = useMemo(
-    () => [...warrior.layers].sort((a, b) => a.depth - b.depth),
-    [warrior.layers],
+  const hiddenCountByZone = useMemo(
+    () => countHiddenPiecesByZone(warrior.pieces, visibilityByPieceId),
+    [visibilityByPieceId, warrior.pieces],
   );
 
-  const searchResult = useMemo(
-    () => searchEquipment(warrior.pieces, query, warrior.laterTerms),
-    [query, warrior.laterTerms, warrior.pieces],
+  const visibleZoneIds = useMemo(
+    () => new Set(resolvedSearchResult.matches.map((match) => match.piece.zoneIds[0])),
+    [resolvedSearchResult.matches],
   );
 
-  const hiddenCountByZone = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const piece of warrior.pieces) {
-      const vis = getVisibility(visibilityByPieceId, piece.id);
-      if (vis === 'hidden' || vis === 'auto-hidden') {
-        const primaryZone = piece.zoneIds[0];
-        if (primaryZone) {
-          counts.set(primaryZone, (counts.get(primaryZone) ?? 0) + 1);
-        }
-      }
-    }
-    return counts;
-  }, [visibilityByPieceId, warrior.pieces]);
+  const hasQuery = resolvedSearchResult.normalizedQuery.length > 0;
 
   useEffect(() => {
-    if (collapsed || !pendingFocusAction.current) return;
-    const action = pendingFocusAction.current;
-    pendingFocusAction.current = null;
+    if (collapsed || !pendingFocus) return;
 
-    if (action.type === 'search') {
+    if (pendingFocus.type === 'search') {
+      setPendingFocus(null);
       effectiveSearchRef.current?.focus();
-    } else if (action.type === 'zone') {
-      listHandleRef.current?.focusGroup(action.zoneId);
+      return;
     }
-  }, [collapsed, effectiveSearchRef]);
+
+    if (groupBy !== 'zone') return;
+    if (hasQuery && !visibleZoneIds.has(pendingFocus.zoneId)) return;
+
+    setPendingFocus(null);
+    listHandleRef.current?.focusGroup(pendingFocus.zoneId);
+  }, [collapsed, effectiveSearchRef, groupBy, hasQuery, pendingFocus, visibleZoneIds]);
 
   const resolvedMonogram = monogram ?? deriveMonogram(brandLabel);
 
@@ -123,6 +118,8 @@ export function EquipmentRail({
         className={`${styles.rail} ${styles.collapsed} ${className ?? ''}`}
         aria-label="Equipment navigation (collapsed)"
       >
+        <h1 className="sr-only">{warrior.name}</h1>
+
         <div className={styles.monogram} title={`${brandLabel} — ${warrior.name}`}>
           {resolvedMonogram}
         </div>
@@ -133,7 +130,7 @@ export function EquipmentRail({
           aria-label="Search equipment"
           title={showShortcutHints ? 'Search equipment (/)' : 'Search equipment'}
           onClick={() => {
-            pendingFocusAction.current = { type: 'search' };
+            setPendingFocus({ type: 'search' });
             onToggleCollapse();
           }}
         >
@@ -155,7 +152,10 @@ export function EquipmentRail({
                 if (groupBy !== 'zone') {
                   onGroupByChange('zone');
                 }
-                pendingFocusAction.current = { type: 'zone', zoneId: zone.id };
+                if (hasQuery && !visibleZoneIds.has(zone.id)) {
+                  onQueryChange('');
+                }
+                setPendingFocus({ type: 'zone', zoneId: zone.id });
                 onToggleCollapse();
               }}
             >
@@ -186,80 +186,80 @@ export function EquipmentRail({
     );
   }
 
-  const hasQuery = searchResult.normalizedQuery.length > 0;
-
   return (
     <aside
       className={`${styles.rail} ${className ?? ''}`}
       aria-label="Equipment navigation"
     >
-      <header className={styles.brand}>
-        <div className={`${styles.eyebrow} ${styles.brandEyebrow}`}>{brandLabel}</div>
-        <h1 className={styles.display}>{warrior.name}</h1>
-        <p className={styles.subtitle}>{warrior.subtitle}</p>
-        {warrior.armsOf && (
-          <p className={styles.arms}>
-            Bearing the arms of {warrior.armsOf.shortName ?? warrior.armsOf.person}
-          </p>
-        )}
-      </header>
+      <div className={styles.expandedContent}>
+        <header className={styles.brand}>
+          <div className={`${styles.eyebrow} ${styles.brandEyebrow}`}>{brandLabel}</div>
+          <h1 className={styles.display}>{warrior.name}</h1>
+          <p className={styles.subtitle}>{warrior.subtitle}</p>
+          {warrior.armsOf && (
+            <p className={styles.arms}>
+              Bearing the arms of {warrior.armsOf.shortName ?? warrior.armsOf.person}
+            </p>
+          )}
+        </header>
 
-      <div className={styles.railHead}>
-        <h2 className={styles.sectionHeading}>Equipment</h2>
+        <div className={styles.railHead}>
+          <h2 className={styles.sectionHeading}>Equipment</h2>
 
-        <GroupBySwitch value={groupBy} onChange={onGroupByChange} />
+          <GroupBySwitch value={groupBy} onChange={onGroupByChange} />
 
-        <button
-          type="button"
-          className={styles.iconBtn}
-          aria-label="Collapse equipment list"
-          title={showShortcutHints ? 'Collapse list (L)' : 'Collapse list'}
-          onClick={onToggleCollapse}
-        >
-          <ChevronsLeft size={18} strokeWidth={1.7} aria-hidden="true" />
-        </button>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            aria-label="Collapse equipment list"
+            title={showShortcutHints ? 'Collapse list (L)' : 'Collapse list'}
+            onClick={onToggleCollapse}
+          >
+            <ChevronsLeft size={18} strokeWidth={1.7} aria-hidden="true" />
+          </button>
+        </div>
+
+        <EquipmentSearch
+          value={query}
+          onChange={onQueryChange}
+          resultCount={resolvedSearchResult.matches.length}
+          hasQuery={hasQuery}
+          inputRef={effectiveSearchRef}
+          showShortcutHint={showShortcutHints}
+          onMoveToResults={() => listHandleRef.current?.focusFirstPiece()}
+          onSelectFirstResult={() => listHandleRef.current?.selectFirstPiece()}
+        />
+
+        <EquipmentList
+          ref={listHandleRef}
+          zones={sortedZones}
+          layers={sortedLayers}
+          searchResult={resolvedSearchResult}
+          groupBy={groupBy}
+          selectedPieceId={selectedPieceId}
+          hoveredPieceId={hoveredPieceId}
+          visibilityByPieceId={visibilityByPieceId}
+          onSelectPiece={onSelectPiece}
+          onHoverPiece={onHoverPiece}
+          onClearQuery={() => {
+            onQueryChange('');
+            effectiveSearchRef.current?.focus();
+          }}
+        />
+
+        <footer className={styles.railFoot} aria-label="Layer depth legend">
+          {sortedLayers.map((layer) => (
+            <span key={layer.id} className={styles.legendItem}>
+              <LayerDepthGlyph
+                depth={layer.depth}
+                layerCount={sortedLayers.length}
+                size={14}
+              />
+              {layer.label}
+            </span>
+          ))}
+        </footer>
       </div>
-
-      <EquipmentSearch
-        value={query}
-        onChange={onQueryChange}
-        resultCount={searchResult.matches.length}
-        hasQuery={hasQuery}
-        inputRef={effectiveSearchRef}
-        showShortcutHint={showShortcutHints}
-        onMoveToResults={() => listHandleRef.current?.focusFirstPiece()}
-        onSelectFirstResult={() => listHandleRef.current?.selectFirstPiece()}
-      />
-
-      <EquipmentList
-        zones={sortedZones}
-        layers={sortedLayers}
-        searchResult={searchResult}
-        groupBy={groupBy}
-        selectedPieceId={selectedPieceId}
-        hoveredPieceId={hoveredPieceId}
-        visibilityByPieceId={visibilityByPieceId}
-        onSelectPiece={onSelectPiece}
-        onHoverPiece={onHoverPiece}
-        onClearQuery={() => {
-          onQueryChange('');
-          effectiveSearchRef.current?.focus();
-        }}
-        ref={listHandleRef}
-      />
-
-      <footer className={styles.railFoot} aria-label="Layer depth legend">
-        {sortedLayers.map((layer) => (
-          <span key={layer.id} className={styles.legendItem}>
-            <LayerDepthGlyph
-              depth={layer.depth}
-              layerCount={sortedLayers.length}
-              size={14}
-            />
-            {layer.label}
-          </span>
-        ))}
-      </footer>
     </aside>
   );
 }

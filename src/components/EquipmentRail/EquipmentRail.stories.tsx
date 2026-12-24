@@ -66,7 +66,12 @@ const meta: Meta<typeof EquipmentRail> = {
     query: '',
     showShortcutHints: true,
   },
-  render: (args) => <InteractiveRail {...args} />,
+  render: (args) => (
+    <InteractiveRail
+      key={`${args.collapsed}-${args.groupBy}-${args.query}-${args.selectedPieceId ?? ''}`}
+      {...args}
+    />
+  ),
 };
 
 export default meta;
