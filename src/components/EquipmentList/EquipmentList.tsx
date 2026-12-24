@@ -506,8 +506,8 @@ export function EquipmentList({
                       onSelect={onSelectPiece}
                       onHover={handleInternalHover}
                       onFocusRow={() => setActiveNodeKey(pieceKey)}
-                      onKeyDown={(event) => handleTreeKeyDown(pieceKey, event)}
-                      rowRef={(el) => {
+                      onKeyDown={(_, event) => handleTreeKeyDown(pieceKey, event)}
+                      ref={(el) => {
                         if (el) nodeRefs.current.set(pieceKey, el);
                         else nodeRefs.current.delete(pieceKey);
                       }}

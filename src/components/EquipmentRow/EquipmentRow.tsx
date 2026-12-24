@@ -1,12 +1,13 @@
 import { EyeOff } from 'lucide-react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, Ref } from 'react';
+import { HighlightedText } from '@/components/HighlightedText/HighlightedText';
+import { LayerDepthGlyph } from '@/components/LayerDepthGlyph/LayerDepthGlyph';
 import type { PieceSearchMatch } from '@/state/search';
 import type { GroupByMode, Piece, PieceVisibility, WarriorLayer } from '@/types/warrior';
-import { HighlightedText } from '../HighlightedText/HighlightedText';
-import { LayerDepthGlyph } from '../LayerDepthGlyph/LayerDepthGlyph';
 import styles from './EquipmentRow.module.css';
 
 export interface EquipmentRowProps {
+  ref?: Ref<HTMLLIElement>;
   piece: Piece;
   layer: WarriorLayer;
   layerCount: number;
@@ -21,8 +22,7 @@ export interface EquipmentRowProps {
   onSelect: (pieceId: string) => void;
   onHover: (pieceId: string | null) => void;
   onFocusRow: (pieceId: string) => void;
-  onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => void;
-  rowRef?: (element: HTMLLIElement | null) => void;
+  onKeyDown: (pieceId: string, event: KeyboardEvent<HTMLLIElement>) => void;
 }
 
 function getVisibilityAccessibleText(visibility: PieceVisibility): string | null {
@@ -32,6 +32,7 @@ function getVisibilityAccessibleText(visibility: PieceVisibility): string | null
 }
 
 export function EquipmentRow({
+  ref,
   piece,
   layer,
   layerCount,
@@ -47,25 +48,23 @@ export function EquipmentRow({
   onHover,
   onFocusRow,
   onKeyDown,
-  rowRef,
 }: EquipmentRowProps) {
   const isHidden = visibility === 'hidden' || visibility === 'auto-hidden';
   const visibilityLabel = getVisibilityAccessibleText(visibility);
+  const altOrTermMatch =
+    searchMatch && searchMatch.matchedField !== 'name' && searchMatch.ranges.length > 0
+      ? searchMatch
+      : null;
 
   const accessibleName = [
     piece.name,
     `${layer.label.toLowerCase()} layer`,
     zoneLabel.toLowerCase(),
     visibilityLabel,
+    altOrTermMatch ? `matches ${altOrTermMatch.matchedText}` : null,
   ]
     .filter(Boolean)
     .join(', ');
-
-  const isAltOrTermMatch =
-    Boolean(searchMatch) &&
-    searchMatch !== undefined &&
-    searchMatch.matchedField !== 'name' &&
-    searchMatch.ranges.length > 0;
 
   const classNames = [
     styles.row,
@@ -109,12 +108,15 @@ export function EquipmentRow({
       );
     }
 
-    if (isAltOrTermMatch && searchMatch) {
+    if (altOrTermMatch) {
       return (
-        <span className={styles.tag}>
+        <span className={styles.tag} aria-hidden="true">
           matches{' '}
           <em className={styles.matchTerm}>
-            <HighlightedText text={searchMatch.matchedText} ranges={searchMatch.ranges} />
+            <HighlightedText
+              text={altOrTermMatch.matchedText}
+              ranges={altOrTermMatch.ranges}
+            />
           </em>
         </span>
       );
@@ -133,7 +135,7 @@ export function EquipmentRow({
 
   return (
     <li
-      ref={rowRef}
+      ref={ref}
       role="treeitem"
       aria-selected={selected}
       aria-label={accessibleName}
@@ -141,7 +143,6 @@ export function EquipmentRow({
       className={classNames}
       onClick={handleClick}
       onMouseEnter={() => onHover(piece.id)}
-      onMouseLeave={() => onHover(null)}
       onFocus={(event) => {
         event.stopPropagation();
         onFocusRow(piece.id);
@@ -149,7 +150,7 @@ export function EquipmentRow({
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
-        onKeyDown(event);
+        onKeyDown(piece.id, event);
       }}
     >
       <LayerDepthGlyph depth={layer.depth} layerCount={layerCount} size={16} />

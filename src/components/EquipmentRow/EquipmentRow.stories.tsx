@@ -3,8 +3,31 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
 import { EquipmentRow } from './EquipmentRow';
 
-const [helm, coif, , surcoat, hauberk, gambeson] = KNIGHT_ENGLAND_1217.pieces;
-const [outerLayer, middleLayer, innerLayer] = KNIGHT_ENGLAND_1217.layers;
+function requirePiece(id: string) {
+  const piece = KNIGHT_ENGLAND_1217.pieces.find((item) => item.id === id);
+  if (!piece) {
+    throw new Error(`Missing piece fixture: ${id}`);
+  }
+  return piece;
+}
+
+function requireLayer(id: string) {
+  const layer = KNIGHT_ENGLAND_1217.layers.find((item) => item.id === id);
+  if (!layer) {
+    throw new Error(`Missing layer fixture: ${id}`);
+  }
+  return layer;
+}
+
+const helm = requirePiece('eq_great_helm');
+const coif = requirePiece('eq_mail_coif');
+const surcoat = requirePiece('eq_surcoat');
+const hauberk = requirePiece('eq_mail_hauberk');
+const gambeson = requirePiece('eq_gambeson');
+
+const outerLayer = requireLayer('outer');
+const middleLayer = requireLayer('middle');
+const innerLayer = requireLayer('inner');
 
 const meta: Meta<typeof EquipmentRow> = {
   title: 'Equipment/EquipmentRow',
@@ -125,7 +148,10 @@ export const AllStates: Story = {
     });
     await expect(within(autoHiddenRow).getByText('Temp. hidden')).toBeInTheDocument();
 
-    await expect(canvasElement.querySelector('mark')).toHaveTextContent('aketon');
+    const altMatchRow = canvas.getByRole('treeitem', {
+      name: 'Gambeson, inner layer, torso, matches aketon',
+    });
+    await expect(altMatchRow.querySelector('mark')).toHaveTextContent('aketon');
   },
 };
 

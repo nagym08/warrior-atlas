@@ -39,7 +39,7 @@
 
 .selected:hover,
 .selected.hovered {
-  background: #372f1e;
+  background: var(--surface-selected-hover);
 }
 
 .selected::before {
@@ -70,8 +70,8 @@
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--type-cite-size);
+  line-height: var(--type-cite-lh);
   font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;

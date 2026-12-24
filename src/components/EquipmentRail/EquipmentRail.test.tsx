@@ -140,7 +140,7 @@ describe('EquipmentRail', () => {
     fireEvent.change(searchbox, { target: { value: 'aketon' } });
     expect(screen.getByRole('status')).toHaveTextContent('1 result');
     const gambesonItem = screen.getByRole('treeitem', {
-      name: 'Gambeson, inner layer, torso',
+      name: 'Gambeson, inner layer, torso, matches aketon',
     });
     expect(within(gambesonItem).getByText(/matches/i)).toBeInTheDocument();
     expect(gambesonItem.querySelector('mark')).toHaveTextContent('aketon');

@@ -156,7 +156,9 @@ export const SearchAltNameMatch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('status')).toHaveTextContent('1 result');
-    const gambeson = canvas.getByRole('treeitem', { name: 'Gambeson, inner layer, torso' });
+    const gambeson = canvas.getByRole('treeitem', {
+      name: 'Gambeson, inner layer, torso, matches aketon',
+    });
     await expect(within(gambeson).getByText(/matches/i)).toBeInTheDocument();
     await expect(gambeson.querySelector('mark')).toHaveTextContent('aketon');
   },
@@ -211,7 +213,9 @@ export const InteractiveUserFlow: Story = {
     await expect(canvas.getByRole('status')).toHaveTextContent('1 result');
     await userEvent.keyboard('{Enter}');
     await expect(
-      canvas.getByRole('treeitem', { name: 'Gambeson, inner layer, torso' }),
+      canvas.getByRole('treeitem', {
+        name: 'Gambeson, inner layer, torso, matches aketon',
+      }),
     ).toHaveAttribute('aria-selected', 'true');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }));
