@@ -25,12 +25,14 @@ export interface EquipmentSearchResult {
 const WORD_BOUNDARY_CHAR = /[\s\-/&'’.,()]/;
 const COMBINING_MARKS = /[\u0300-\u036f]/g;
 const COMBINING_MARKS_ONLY = /^[\u0300-\u036f]+$/;
+const FINAL_SIGMA = /ς/g;
 
 export function normalizeForSearch(input: string): string {
   return input
     .normalize('NFD')
     .replace(COMBINING_MARKS, '')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(COMBINING_MARKS, '');
 }
 
 interface NormalizedMap {
@@ -40,33 +42,55 @@ interface NormalizedMap {
 }
 
 function buildNormalizedMap(original: string): NormalizedMap {
-  let normalized = '';
-  const origStart: number[] = [];
-  const origEnd: number[] = [];
+  let stripped = '';
+  const strippedStart: number[] = [];
+  const strippedEnd: number[] = [];
 
   let i = 0;
   while (i < original.length) {
     const codePoint = original.codePointAt(i);
     const step = codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
     const ch = original.slice(i, i + step);
-    const clean = ch
-      .normalize('NFD')
-      .replace(COMBINING_MARKS, '')
-      .toLowerCase();
+    const base = ch.normalize('NFD').replace(COMBINING_MARKS, '');
 
-    if (clean.length === 0) {
-      if (COMBINING_MARKS_ONLY.test(ch) && origEnd.length > 0) {
-        origEnd[origEnd.length - 1] = i + step;
+    if (base.length === 0) {
+      if (COMBINING_MARKS_ONLY.test(ch) && strippedEnd.length > 0) {
+        strippedEnd[strippedEnd.length - 1] = i + step;
       }
     } else {
-      for (let j = 0; j < clean.length; j += 1) {
-        normalized += clean[j];
-        origStart.push(i);
-        origEnd.push(i + step);
+      for (let j = 0; j < base.length; j += 1) {
+        stripped += base[j];
+        strippedStart.push(i);
+        strippedEnd.push(i + step);
       }
     }
 
     i += step;
+  }
+
+  const lower = stripped.toLowerCase();
+  let normalized = '';
+  const origStart: number[] = [];
+  const origEnd: number[] = [];
+
+  let k = 0;
+  let lowerPos = 0;
+  while (k < stripped.length) {
+    const codePoint = stripped.codePointAt(k);
+    const step = codePoint !== undefined && codePoint > 0xffff ? 2 : 1;
+    const lowerLen = stripped.slice(k, k + step).toLowerCase().length;
+    const clean = lower
+      .slice(lowerPos, lowerPos + lowerLen)
+      .replace(COMBINING_MARKS, '');
+
+    for (let j = 0; j < clean.length; j += 1) {
+      normalized += clean[j];
+      origStart.push(strippedStart[k]);
+      origEnd.push(strippedEnd[k + step - 1]);
+    }
+
+    k += step;
+    lowerPos += lowerLen;
   }
 
   return { normalized, origStart, origEnd };
@@ -93,15 +117,17 @@ function findWordStartMatch(
   needle: string,
 ): HighlightRange | null {
   const { normalized, origStart, origEnd } = map;
+  const haystack = normalized.replace(FINAL_SIGMA, 'σ');
+  const target = needle.replace(FINAL_SIGMA, 'σ');
   let pos = 0;
 
-  while (pos <= normalized.length - needle.length) {
-    const idx = normalized.indexOf(needle, pos);
+  while (pos <= haystack.length - target.length) {
+    const idx = haystack.indexOf(target, pos);
     if (idx === -1) break;
-    if (idx === 0 || WORD_BOUNDARY_CHAR.test(normalized[idx - 1])) {
+    if (idx === 0 || WORD_BOUNDARY_CHAR.test(haystack[idx - 1])) {
       return {
         start: origStart[idx],
-        end: origEnd[idx + needle.length - 1],
+        end: origEnd[idx + target.length - 1],
       };
     }
     pos = idx + 1;

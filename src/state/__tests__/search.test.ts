@@ -30,6 +30,17 @@ describe('search utilities', () => {
     expect(decomposed.slice(ranges![0].start, ranges![0].end)).toBe('e\u0301c');
   });
 
+  it('applies consistent contextual lowercasing (e.g. Greek final sigma) while preserving offsets', () => {
+    expect(findWordStartRanges('ΞΙΦΟΣ', 'ΞΙΦΟΣ')).toEqual([{ start: 0, end: 5 }]);
+    expect(findWordStartRanges('ΞΊΦΟΣ', 'ξίφος')).toEqual([{ start: 0, end: 5 }]);
+    expect(findWordStartRanges('ξίφος', 'ΞΙΦΟΣ')).toEqual([{ start: 0, end: 5 }]);
+
+    const decomposedGreek = 'ΞΙ\u0301ΦΟΣ';
+    const ranges = findWordStartRanges(decomposedGreek, 'ΞΙΦΟΣ');
+    expect(ranges).toEqual([{ start: 0, end: 6 }]);
+    expect(decomposedGreek.slice(ranges![0].start, ranges![0].end)).toBe('ΞΙ\u0301ΦΟΣ');
+  });
+
   it('normalizes raw queries passed directly to findWordStartRanges', () => {
     expect(findWordStartRanges('Great helm', 'HELM')).toEqual([{ start: 6, end: 10 }]);
     expect(findWordStartRanges('Écu', 'ÉCU')).toEqual([{ start: 0, end: 3 }]);
