@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,8 @@ function isInsideRoot(targetPath, rootDir) {
 }
 
 async function mountStaticDirOnOrigin(context, originHost, rootDir) {
+  const realRootDir = fs.realpathSync(rootDir);
+
   await context.route('**/*', async (route) => {
     const reqUrl = new URL(route.request().url());
     if (reqUrl.hostname !== originHost) {
@@ -47,24 +50,62 @@ async function mountStaticDirOnOrigin(context, originHost, rootDir) {
     let relPath = decodeURIComponent(reqUrl.pathname);
     if (relPath === '/') relPath = '/index.html';
 
-    const safePath = path.resolve(rootDir, `.${relPath}`);
-    if (
-      !isInsideRoot(safePath, rootDir) ||
-      !fs.existsSync(safePath) ||
-      fs.statSync(safePath).isDirectory()
-    ) {
+    const candidatePath = path.resolve(realRootDir, `.${relPath}`);
+    if (!isInsideRoot(candidatePath, realRootDir) || !fs.existsSync(candidatePath)) {
       await route.fulfill({ status: 404, body: 'Not found' });
       return;
     }
 
-    const ext = path.extname(safePath).toLowerCase();
+    const realTargetPath = fs.realpathSync(candidatePath);
+    if (!isInsideRoot(realTargetPath, realRootDir) || fs.statSync(realTargetPath).isDirectory()) {
+      await route.fulfill({ status: 404, body: 'Not found' });
+      return;
+    }
+
+    const ext = path.extname(realTargetPath).toLowerCase();
     await route.fulfill({
       status: 200,
       contentType: MIME_TYPES[ext] || 'application/octet-stream',
       headers: { 'Cache-Control': 'no-store' },
-      body: fs.readFileSync(safePath),
+      body: fs.readFileSync(realTargetPath),
     });
   });
+}
+
+function computeSourceFingerprint() {
+  const headSha = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: ROOT_DIR,
+    encoding: 'utf8',
+  }).trim();
+
+  const trackedDiff = execFileSync('git', ['diff', 'HEAD', '--binary'], {
+    cwd: ROOT_DIR,
+    maxBuffer: 25 * 1024 * 1024,
+  });
+
+  const untrackedOut = execFileSync(
+    'git',
+    ['ls-files', '--others', '--exclude-standard', '-z'],
+    { cwd: ROOT_DIR, encoding: 'utf8' },
+  );
+
+  const hash = crypto.createHash('sha256');
+  hash.update(`HEAD:${headSha}\n`);
+  hash.update(trackedDiff);
+
+  const untrackedFiles = untrackedOut.split('\0').filter(Boolean).sort();
+  for (const rel of untrackedFiles) {
+    const full = path.join(ROOT_DIR, rel);
+    if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+      hash.update(`UNTRACKED:${rel}\n`);
+      hash.update(fs.readFileSync(full));
+    }
+  }
+
+  return {
+    headSha,
+    sourceFingerprint: hash.digest('hex'),
+  };
 }
 
 function getChangedFiles(baseRef) {
@@ -224,6 +265,17 @@ async function inspectStorybookRenderState(page) {
 }
 
 async function main() {
+  let revisionMeta = { headSha: 'unknown', sourceFingerprint: 'unknown' };
+  if (captureMode) {
+    fs.rmSync(QA_OUT_DIR, { recursive: true, force: true });
+    fs.mkdirSync(path.join(QA_OUT_DIR, 'stories'), { recursive: true });
+    try {
+      revisionMeta = computeSourceFingerprint();
+    } catch {
+      // Ignore git fingerprint lookup errors outside git repos
+    }
+  }
+
   ensureStorybookBuilt();
 
   const indexJsonPath = path.join(STORYBOOK_STATIC_DIR, 'index.json');
@@ -258,11 +310,6 @@ async function main() {
         storiesToRun = filtered;
       }
     }
-  }
-
-  if (captureMode) {
-    fs.rmSync(QA_OUT_DIR, { recursive: true, force: true });
-    fs.mkdirSync(path.join(QA_OUT_DIR, 'stories'), { recursive: true });
   }
 
   const browser = await chromium.launch({ headless: true });
@@ -416,6 +463,8 @@ async function main() {
       generatedAt: new Date().toISOString(),
       branch: branchName,
       baseBranch,
+      headSha: revisionMeta.headSha,
+      sourceFingerprint: revisionMeta.sourceFingerprint,
       changedFiles,
       diffStat,
       summary: {

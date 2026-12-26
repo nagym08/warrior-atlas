@@ -19,7 +19,8 @@ Run the deterministic check suite first:
 pnpm check
 ```
 
-If any check fails (TypeScript, Oxlint, zero-comment/no-barrel/token conventions, unit/story `play` tests, production build, or Chromium `axe-core` WCAG checks), fix those deterministic errors first before running AI review.
+- **During feature/bugfix implementation (or when fixes were requested):** fix any deterministic failures (TypeScript, Oxlint, zero-comment/no-barrel/token conventions, unit/story `play` tests, production build, or Chromium `axe-core` WCAG checks) before running AI review.
+- **During a standalone read-only review (user asked only to review a branch/PR):** do **not** mutate code; record the exact gate failures as `P0` blocking findings and proceed with whatever evidence can still be gathered safely.
 
 ### Phase 2: Generate Visual & Diff Evidence Packet
 Capture real Chromium screenshots (Desktop `1280×800` + Mobile `390×844`) of stories and reference mockups (`docs/design/mockups/index.html`):
@@ -31,7 +32,7 @@ pnpm qa:packet
 Inspect `.qa-output/qa-packet.json` to see which story screenshots (`.qa-output/stories/*.png`) and mockup frames (`.qa-output/mockups/*.png`) were generated.
 
 ### Phase 3: Parallel Specialist Review Lenses
-Evaluate `git diff main...HEAD` (or the target PR base branch), changed source files, `REVIEW.md`, `docs/design/ui-design-spec.md`, and the `.qa-output/` PNG screenshots across the four specialist lenses in `tools/review/prompts/`:
+Evaluate the full merge-base-to-working-tree diff against `main` (or the target PR base branch)—including any staged, unstaged, and non-ignored untracked files (`git status --porcelain`)—alongside changed source files, `REVIEW.md`, `docs/design/ui-design-spec.md`, and the `.qa-output/` PNG screenshots across the four specialist lenses in `tools/review/prompts/`:
 
 1. **Architecture, State & Test Depth:** [01-architecture-and-tests.md](../../../tools/review/prompts/01-architecture-and-tests.md)
 2. **UI Spec, Keyboard UX & Accessibility:** [02-ui-spec-and-a11y.md](../../../tools/review/prompts/02-ui-spec-and-a11y.md)
@@ -47,5 +48,5 @@ Evaluate `git diff main...HEAD` (or the target PR base branch), changed source f
 Apply [05-verifier-synthesizer.md](../../../tools/review/prompts/05-verifier-synthesizer.md):
 1. Read the referenced lines in the actual codebase to **discard false positives** (especially `REVIEW.md` §5 exclusions like intentional absence of comments/barrels).
 2. Deduplicate and rank into `P0` (Critical), `P1` (Spec/Architecture Defect), and `P2` (Worth Considering, max 3).
-3. **If executing during feature/bugfix implementation:** fix all `P0`/`P1` defects and re-run `pnpm check` (capped at **max 2 remediation rounds**).
+3. **If executing during feature/bugfix implementation:** fix all `P0`/`P1` defects, re-run `pnpm check`, and if UI/styles/stories/3D changed, re-run `pnpm qa:packet` to refresh screenshots (capped at **max 2 remediation rounds**).
 4. **If executing as a standalone branch/PR review requested by the user:** present the structured `AI Review & Visual QA Report` (with embedded/linked visual evidence) before mutating code unless asked to fix immediately.

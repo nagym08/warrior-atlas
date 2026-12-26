@@ -61,7 +61,7 @@ This renders affected Storybook stories in headless Chromium at Desktop (`1280×
 ### Step 3 — Independent Multi-Lens AI Review & Visual Critique
 Follow `.agents/skills/review-and-qa/SKILL.md` to audit the branch diff and `.qa-output/` screenshots against `REVIEW.md` and `docs/design/ui-design-spec.md`:
 - Run the specialist lenses (`tools/review/prompts/01..04-*.md`) — preferably in fresh subagent contexts so author bias is eliminated (or sequentially if your harness has no subagents) — followed by the Verifier pass (`05-verifier-synthesizer.md`) to drop false positives.
-- **Auto-Remediate Blocking Issues (Max 2 Rounds):** Fix all valid `P0` and `P1` defects immediately and re-run `pnpm check`. Cap self-review remediation at **2 rounds** to guarantee convergence.
+- **Auto-Remediate Blocking Issues (Max 2 Rounds):** Fix all valid `P0` and `P1` defects immediately, re-run `pnpm check`, and whenever UI, styling, story, or 3D viewport code changed during remediation, re-run `pnpm qa:packet` so subsequent review passes and the final receipt reflect post-fix screenshots. Cap self-review remediation at **2 rounds** to guarantee convergence.
 
 ### Step 4 — Final Session Verification Receipt
 Include a concise **Verification Receipt** in your final response (and in any PR description):
