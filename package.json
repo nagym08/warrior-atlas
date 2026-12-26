@@ -9,8 +9,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings .",
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "check:fast": "pnpm typecheck && pnpm lint && pnpm check:conventions && pnpm test",
+    "check": "pnpm check:fast && pnpm build && pnpm test:browser",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:browser": "node scripts/browser-qa.mjs",
+    "qa:packet": "node scripts/browser-qa.mjs --capture",
+    "review:api": "node tools/review/run-review.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -25,6 +32,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
@@ -37,6 +45,8 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "playwright": "^1.66.1",
     "storybook": "^11.0.7",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",

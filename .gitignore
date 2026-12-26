@@ -6,6 +6,12 @@ dist/
 storybook-static/
 .vite/
 coverage/
+.qa-output/
+
+# Working session handover scratch files
+docs/*-handover.md
+!docs/3d-modeler-handover.md
+!docs/ui-designer-handover.md
 
 # OS & editor files
 .DS_Store

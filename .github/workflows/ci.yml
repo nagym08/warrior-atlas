@@ -1,0 +1,59 @@
+name: Quality & Browser QA Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    name: Machine Gates & Chromium Axe QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Gate 1 — Fast Static & Convention Checks
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm check:conventions -- --git
+
+      - name: Gate 2 — Unit & Storybook Play Tests
+        run: pnpm test
+
+      - name: Gate 3 — Production Vite Build
+        run: pnpm build
+
+      - name: Gate 4 — Real-Browser Storybook, Axe WCAG A11y & Visual Evidence
+        run: pnpm qa:packet
+
+      - name: Upload Visual QA Evidence Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-qa-packet
+          path: .qa-output/
+          retention-days: 14
