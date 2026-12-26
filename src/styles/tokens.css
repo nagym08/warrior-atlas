@@ -68,7 +68,7 @@
   --radius-pill: 999px;
 
   --shadow-floating: 0 8px 24px rgb(0 0 0 / 0.45);
-  --focus-halo: 0 0 0 4px var(--surface-1);
+  --focus-halo: 0 0 0 6px var(--surface-1);
 
   --ease-out: ease-out;
   --ease-panel: cubic-bezier(0.2, 0.8, 0.2, 1);
