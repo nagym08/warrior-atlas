@@ -146,4 +146,24 @@ describe('EquipmentRail edge cases', () => {
     expect(screen.getByRole('status')).toHaveTextContent('3 results');
     expect(screen.queryByText('Great helm')).not.toBeInTheDocument();
   });
+
+  it('restores keyboard focus between collapse and expand buttons and clears active hover on collapse', async () => {
+    const onHoverSpy = vi.fn();
+    render(<StatefulRail onHoverSpy={onHoverSpy} />);
+
+    const helm = screen.getByRole('treeitem', { name: 'Great helm, outer layer, head' });
+    helm.focus();
+    expect(onHoverSpy).toHaveBeenLastCalledWith('eq_great_helm');
+
+    const collapseBtn = screen.getByRole('button', { name: 'Collapse equipment list' });
+    collapseBtn.focus();
+    await userEvent.keyboard('{Enter}');
+
+    const expandBtn = screen.getByRole('button', { name: 'Expand equipment list' });
+    expect(expandBtn).toHaveFocus();
+    expect(onHoverSpy).toHaveBeenLastCalledWith(null);
+
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Collapse equipment list' })).toHaveFocus();
+  });
 });

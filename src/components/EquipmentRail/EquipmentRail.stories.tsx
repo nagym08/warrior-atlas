@@ -164,7 +164,7 @@ export const SearchAltNameMatch: Story = {
     const gambeson = canvas.getByRole('treeitem', {
       name: 'Gambeson, inner layer, torso, matches aketon',
     });
-    await expect(within(gambeson).getByText(/matches/i)).toBeInTheDocument();
+    await expect(within(gambeson).getByText(/^matches$/i)).toBeInTheDocument();
     await expect(gambeson.querySelector('mark')).toHaveTextContent('aketon');
   },
 };
