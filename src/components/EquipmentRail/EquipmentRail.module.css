@@ -108,6 +108,7 @@
 }
 
 .railFoot {
+  margin-top: auto;
   border-top: 1px solid var(--border-subtle);
   padding: 12px 20px;
   display: flex;

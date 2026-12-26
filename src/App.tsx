@@ -37,14 +37,19 @@ export function App() {
       }
 
       const target = event.target as HTMLElement | null;
-      const inEditable =
-        target &&
+      const inEditableOrModal =
+        target !== null &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
-          target.isContentEditable);
+          target.isContentEditable ||
+          Boolean(
+            target.closest(
+              'input, textarea, select, [contenteditable="true"], [role="dialog"]',
+            ),
+          ));
 
-      if (inEditable) {
+      if (inEditableOrModal) {
         return;
       }
 
@@ -55,6 +60,8 @@ export function App() {
         event.preventDefault();
         setCollapsed(false);
         setPendingSearchFocus(true);
+      } else if (event.key === 'Escape') {
+        setSelectedPieceId(null);
       }
     };
 
@@ -73,9 +80,7 @@ export function App() {
         groupBy={groupBy}
         query={query}
         searchInputRef={searchInputRef}
-        onSelectPiece={(id) =>
-          setSelectedPieceId((prev) => (prev === id ? null : id))
-        }
+        onSelectPiece={setSelectedPieceId}
         onHoverPiece={setHoveredPieceId}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
         onGroupByChange={setGroupBy}

@@ -1,5 +1,12 @@
 import { ChevronsLeft, ChevronsRight, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type RefObject,
+} from 'react';
 import {
   EquipmentList,
   type EquipmentListHandle,
@@ -71,6 +78,10 @@ export function EquipmentRail({
   const internalSearchRef = useRef<HTMLInputElement | null>(null);
   const effectiveSearchRef = searchInputRef ?? internalSearchRef;
   const listHandleRef = useRef<EquipmentListHandle | null>(null);
+  const collapseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const expandBtnRef = useRef<HTMLButtonElement | null>(null);
+  const railHadFocusRef = useRef(false);
+  const prevCollapsedRef = useRef(collapsed);
   const [pendingFocus, setPendingFocus] = useState<PendingFocusTarget | null>(null);
 
   const sortedZones = useMemo(() => sortZones(warrior.zones), [warrior.zones]);
@@ -94,20 +105,48 @@ export function EquipmentRail({
 
   const hasQuery = resolvedSearchResult.normalizedQuery.length > 0;
 
-  useEffect(() => {
-    if (collapsed || !pendingFocus) return;
+  const handleRailFocusCapture = () => {
+    railHadFocusRef.current = true;
+  };
 
-    if (pendingFocus.type === 'search') {
+  const handleRailBlurCapture = (event: FocusEvent<HTMLElement>) => {
+    const railElement = event.currentTarget;
+    if (railElement.contains(event.relatedTarget as Node | null)) {
+      return;
+    }
+    queueMicrotask(() => {
+      if (railElement.isConnected && !railElement.contains(document.activeElement)) {
+        railHadFocusRef.current = false;
+      }
+    });
+  };
+
+  useEffect(() => {
+    const collapsedChanged = prevCollapsedRef.current !== collapsed;
+    prevCollapsedRef.current = collapsed;
+
+    if (!collapsed && pendingFocus) {
+      if (pendingFocus.type === 'search') {
+        setPendingFocus(null);
+        effectiveSearchRef.current?.focus();
+        return;
+      }
+
+      if (groupBy !== 'zone') return;
+      if (hasQuery && !visibleZoneIds.has(pendingFocus.zoneId)) return;
+
       setPendingFocus(null);
-      effectiveSearchRef.current?.focus();
+      listHandleRef.current?.focusGroup(pendingFocus.zoneId);
       return;
     }
 
-    if (groupBy !== 'zone') return;
-    if (hasQuery && !visibleZoneIds.has(pendingFocus.zoneId)) return;
-
-    setPendingFocus(null);
-    listHandleRef.current?.focusGroup(pendingFocus.zoneId);
+    if (collapsedChanged && railHadFocusRef.current) {
+      if (collapsed) {
+        expandBtnRef.current?.focus();
+      } else {
+        collapseBtnRef.current?.focus();
+      }
+    }
   }, [collapsed, effectiveSearchRef, groupBy, hasQuery, pendingFocus, visibleZoneIds]);
 
   const resolvedMonogram = monogram ?? deriveMonogram(brandLabel);
@@ -117,6 +156,8 @@ export function EquipmentRail({
       <aside
         className={`${styles.rail} ${styles.collapsed} ${className ?? ''}`}
         aria-label="Equipment navigation (collapsed)"
+        onFocusCapture={handleRailFocusCapture}
+        onBlurCapture={handleRailBlurCapture}
       >
         <h1 className="sr-only">{warrior.name}</h1>
 
@@ -173,11 +214,15 @@ export function EquipmentRail({
 
         <div className={styles.collapsedBottom}>
           <button
+            ref={expandBtnRef}
             type="button"
             className={styles.zoneBtn}
             aria-label="Expand equipment list"
             title={showShortcutHints ? 'Expand list (L)' : 'Expand list'}
-            onClick={onToggleCollapse}
+            onClick={() => {
+              railHadFocusRef.current = true;
+              onToggleCollapse();
+            }}
           >
             <ChevronsRight size={20} strokeWidth={1.7} aria-hidden="true" />
           </button>
@@ -190,6 +235,8 @@ export function EquipmentRail({
     <aside
       className={`${styles.rail} ${className ?? ''}`}
       aria-label="Equipment navigation"
+      onFocusCapture={handleRailFocusCapture}
+      onBlurCapture={handleRailBlurCapture}
     >
       <div className={styles.expandedContent}>
         <header className={styles.brand}>
@@ -209,11 +256,15 @@ export function EquipmentRail({
           <GroupBySwitch value={groupBy} onChange={onGroupByChange} />
 
           <button
+            ref={collapseBtnRef}
             type="button"
             className={styles.iconBtn}
             aria-label="Collapse equipment list"
             title={showShortcutHints ? 'Collapse list (L)' : 'Collapse list'}
-            onClick={onToggleCollapse}
+            onClick={() => {
+              railHadFocusRef.current = true;
+              onToggleCollapse();
+            }}
           >
             <ChevronsLeft size={18} strokeWidth={1.7} aria-hidden="true" />
           </button>
