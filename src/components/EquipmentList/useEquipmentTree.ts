@@ -47,11 +47,16 @@ export function useEquipmentTree({
   const [activeNodeKey, setActiveNodeKey] = useState<string | null>(null);
   const [pendingFocusKey, setPendingFocusKey] = useState<string | null>(null);
 
-  const nodeElementsRef = useRef<Map<string, HTMLLIElement>>(new Map());
-  const nodeRefCallbacksRef = useRef<Map<string, RefCallback<HTMLLIElement>>>(new Map());
-  const internalHoverRef = useRef(false);
+  const nodeElementsRef = useRef<Map<string, HTMLElement>>(new Map());
+  const nodeRefCallbacksRef = useRef<Map<string, RefCallback<HTMLElement>>>(new Map());
+  const internalHoveredIdRef = useRef<string | null>(null);
+  const onHoverPieceRef = useRef(onHoverPiece);
 
-  const getNodeRef = useCallback((key: string): RefCallback<HTMLLIElement> => {
+  useEffect(() => {
+    onHoverPieceRef.current = onHoverPiece;
+  }, [onHoverPiece]);
+
+  const getNodeRef = useCallback((key: string): RefCallback<HTMLElement> => {
     let callback = nodeRefCallbacksRef.current.get(key);
     if (!callback) {
       callback = (element) => {
@@ -184,29 +189,50 @@ export function useEquipmentTree({
     [expandGroup, focusNodeByKey, groups, isGroupCollapsed, onSelectPiece],
   );
 
+  const hasGroups = groups.length > 0;
+
   useEffect(() => {
-    if (!hoveredPieceId || internalHoverRef.current) return;
+    if (!hasGroups && internalHoveredIdRef.current !== null) {
+      internalHoveredIdRef.current = null;
+      onHoverPieceRef.current(null);
+    }
+  }, [hasGroups]);
+
+  useEffect(
+    () => () => {
+      if (internalHoveredIdRef.current !== null) {
+        internalHoveredIdRef.current = null;
+        onHoverPieceRef.current(null);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!hoveredPieceId) return;
+    if (internalHoveredIdRef.current === hoveredPieceId) return;
+    internalHoveredIdRef.current = null;
     const element = nodeElementsRef.current.get(`piece:${hoveredPieceId}`);
     element?.scrollIntoView?.({ block: 'nearest' });
   }, [hoveredPieceId]);
 
   const handleInternalHover = useCallback(
     (pieceId: string | null) => {
-      internalHoverRef.current = pieceId !== null;
+      internalHoveredIdRef.current = pieceId;
       onHoverPiece(pieceId);
     },
     [onHoverPiece],
   );
 
   const handleTreeMouseLeave = useCallback(() => {
-    internalHoverRef.current = false;
+    internalHoveredIdRef.current = null;
     onHoverPiece(null);
   }, [onHoverPiece]);
 
   const handleTreeBlur = useCallback(
     (event: FocusEvent<HTMLUListElement>) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-        internalHoverRef.current = false;
+        internalHoveredIdRef.current = null;
         onHoverPiece(null);
       }
     },
@@ -228,7 +254,7 @@ export function useEquipmentTree({
   }, [activeNodeKey, selectedPieceId, visibleNodes]);
 
   const handleTreeKeyDown = useCallback(
-    (nodeKey: string, event: KeyboardEvent<HTMLLIElement>) => {
+    (nodeKey: string, event: KeyboardEvent<HTMLElement>) => {
       const idx = visibleNodes.findIndex((node) => node.key === nodeKey);
       if (idx === -1) return;
       const node = visibleNodes[idx];
@@ -325,14 +351,14 @@ export function useEquipmentTree({
   }, []);
 
   const handleRowKeyDown = useCallback(
-    (pieceId: string, event: KeyboardEvent<HTMLLIElement>) => {
+    (pieceId: string, event: KeyboardEvent<HTMLElement>) => {
       handleTreeKeyDown(`piece:${pieceId}`, event);
     },
     [handleTreeKeyDown],
   );
 
   const handleGroupClick = useCallback(
-    (groupKey: string, element: HTMLLIElement) => {
+    (groupKey: string, element: HTMLElement) => {
       setActiveNodeKey(groupKey);
       element.focus();
       toggleGroup(groupKey);

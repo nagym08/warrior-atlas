@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useMemo, type Ref } from 'react';
+import { useId, useMemo, type Ref } from 'react';
 import { EquipmentRow } from '@/components/EquipmentRow/EquipmentRow';
 import { LayerDepthGlyph } from '@/components/LayerDepthGlyph/LayerDepthGlyph';
 import { ZoneIcon } from '@/components/ZoneIcon/ZoneIcon';
@@ -50,6 +50,7 @@ export function EquipmentList({
   onClearQuery,
   variant = 'rail',
 }: EquipmentListProps) {
+  const treeId = useId();
   const sortedZones = useMemo(() => sortZones(zones), [zones]);
   const sortedLayers = useMemo(() => sortLayers(layers), [layers]);
 
@@ -100,24 +101,30 @@ export function EquipmentList({
 
   if (hasActiveQuery && groups.length === 0) {
     return (
-      <div className={styles.empty} role="region" aria-label="Search results">
-        <p className={styles.emptyTitle}>
-          No equipment matches &lsquo;{searchResult.query.trim()}&rsquo;.
-        </p>
-        <p className={styles.emptyNote}>
-          {searchResult.laterTermNote
-            ? searchResult.laterTermNote.note
-            : 'Try another name or browse the full list.'}
-        </p>
-        {onClearQuery && (
-          <button
-            type="button"
-            className={styles.emptyAction}
-            onClick={onClearQuery}
-          >
-            Show all equipment
-          </button>
-        )}
+      <div
+        className={`${styles.emptyWrap} ${variant === 'sheet' ? styles.sheet : ''}`}
+        role="region"
+        aria-label="Search results"
+      >
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>
+            No equipment matches &lsquo;{searchResult.query.trim()}&rsquo;.
+          </p>
+          <p className={styles.emptyNote}>
+            {searchResult.laterTermNote
+              ? searchResult.laterTermNote.note
+              : 'Try another name or browse the full list.'}
+          </p>
+          {onClearQuery && (
+            <button
+              type="button"
+              className={styles.emptyAction}
+              onClick={onClearQuery}
+            >
+              Show all equipment
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -132,22 +139,22 @@ export function EquipmentList({
     >
       {groups.map((group) => {
         const collapsed = isGroupCollapsed(group.key);
+        const groupListId = `${treeId}-${group.kind}-${group.id}`;
         return (
-          <li
-            key={group.key}
-            ref={getNodeRef(group.key)}
-            role="treeitem"
-            aria-expanded={!collapsed}
-            aria-label={`${group.label}, ${group.items.length} ${group.items.length === 1 ? 'piece' : 'pieces'}`}
-            tabIndex={rovingKey === group.key ? 0 : -1}
-            className={styles.groupItem}
-            onClick={(event) => handleGroupClick(group.key, event.currentTarget)}
-            onFocus={() => handleGroupFocus(group.key)}
-            onKeyDown={(event) => handleTreeKeyDown(group.key, event)}
-          >
+          <li key={group.key} role="none" className={styles.groupItem}>
             <div
+              ref={getNodeRef(group.key)}
+              role="treeitem"
+              aria-expanded={!collapsed}
+              aria-selected={false}
+              aria-owns={!collapsed ? groupListId : undefined}
+              aria-label={`${group.label}, ${group.items.length} ${group.items.length === 1 ? 'piece' : 'pieces'}`}
+              tabIndex={rovingKey === group.key ? 0 : -1}
               className={`${styles.groupHeader} ${hasActiveQuery ? styles.groupHeaderStatic : ''}`}
+              onClick={(event) => handleGroupClick(group.key, event.currentTarget)}
               onMouseEnter={() => handleInternalHover(null)}
+              onFocus={() => handleGroupFocus(group.key)}
+              onKeyDown={(event) => handleTreeKeyDown(group.key, event)}
             >
               {group.kind === 'layer' ? (
                 <LayerDepthGlyph
@@ -158,7 +165,7 @@ export function EquipmentList({
               ) : (
                 <ZoneIcon icon={group.icon} size={16} />
               )}
-              <span className={styles.groupLabel}>{group.label}</span>
+              <span className={styles.groupLabel}>{group.label}</span>{' '}
               <span className={styles.groupCount} aria-hidden="true">
                 {group.items.length}
               </span>
@@ -173,7 +180,12 @@ export function EquipmentList({
             </div>
 
             {!collapsed && (
-              <ul role="group" className={styles.groupList}>
+              <ul
+                id={groupListId}
+                role="group"
+                aria-label={group.label}
+                className={styles.groupList}
+              >
                 {group.items.map((piece) => {
                   const pieceKey = `piece:${piece.id}`;
                   const layer =
