@@ -17,8 +17,9 @@ export function LayerDepthGlyph({
   label,
   className,
 }: LayerDepthGlyphProps) {
-  const n = Math.max(1, layerCount);
-  const clampedDepth = Math.min(Math.max(0, depth), n - 1);
+  const n = Number.isFinite(layerCount) ? Math.max(1, Math.floor(layerCount)) : 1;
+  const safeDepth = Number.isFinite(depth) ? Math.floor(depth) : 0;
+  const clampedDepth = Math.min(Math.max(0, safeDepth), n - 1);
 
   const activeColor = tone === 'inverted' ? 'var(--text-on-accent)' : 'var(--accent)';
   const inactiveRingColor =
@@ -28,18 +29,32 @@ export function LayerDepthGlyph({
 
   const outerCount = n - 1;
   const maxRadius = 6.8;
-  const minRingRadius = n >= 5 ? 3.5 : 4.0;
-  const activeStrokeWidth = n >= 5 ? 1.6 : n === 4 ? 2.0 : 2.3;
-  const inactiveStrokeWidth = n >= 5 ? 0.75 : 0.9;
-  const activeCenterRadius = n >= 5 ? 1.7 : 2.2;
-  const inactiveCenterRadius = n >= 5 ? 1.2 : 1.5;
+  const minRingRadius = n <= 3 ? 4.0 : Math.max(1.8, (maxRadius * 2.2) / n);
+  const ringSpacing =
+    outerCount <= 1 ? maxRadius - minRingRadius : (maxRadius - minRingRadius) / (outerCount - 1);
+  const activeStrokeWidth =
+    n <= 3 ? 2.3 : Number(Math.min(1.8, ringSpacing * 1.05).toFixed(2));
+  const inactiveStrokeWidth =
+    n <= 3 ? 0.9 : Number(Math.min(0.85, ringSpacing * 0.42).toFixed(2));
+  const inactiveCenterStrokeWidth =
+    n <= 3 ? 1 : Number(Math.min(1, ringSpacing * 0.48).toFixed(2));
+  const centerBudget = minRingRadius - activeStrokeWidth / 2;
+  const inactiveCenterRadius =
+    n <= 3
+      ? 1.5
+      : Number(
+          Math.min(1.4, Math.max(0.35, centerBudget * 0.65 - inactiveCenterStrokeWidth / 2)).toFixed(
+            2,
+          ),
+        );
+  const activeCenterRadius =
+    n <= 3
+      ? 2.2
+      : Number(Math.min(2.0, (minRingRadius - inactiveStrokeWidth / 2) * 0.68).toFixed(2));
 
   const outerRings: { r: number; active: boolean }[] = [];
   for (let i = 0; i < outerCount; i += 1) {
-    const r =
-      outerCount === 1
-        ? maxRadius
-        : maxRadius - (i * (maxRadius - minRingRadius)) / (outerCount - 1);
+    const r = outerCount === 1 ? maxRadius : maxRadius - i * ringSpacing;
     outerRings.push({ r, active: i === clampedDepth });
   }
 
@@ -75,7 +90,7 @@ export function LayerDepthGlyph({
           r={inactiveCenterRadius}
           fill="none"
           stroke={inactiveCenterColor}
-          strokeWidth="1"
+          strokeWidth={inactiveCenterStrokeWidth}
         />
       )}
     </svg>

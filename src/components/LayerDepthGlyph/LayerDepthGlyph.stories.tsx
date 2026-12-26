@@ -98,12 +98,19 @@ export const FiveLayersNoOverlap: Story = {
   play: async ({ canvasElement }) => {
     const circles = Array.from(canvasElement.querySelectorAll('circle'));
     await expect(circles).toHaveLength(5);
-    const innermostRing = circles[3];
-    const centerDot = circles[4];
-    const ringRadius = Number(innermostRing.getAttribute('r'));
-    const ringStroke = Number(innermostRing.getAttribute('stroke-width'));
-    const centerRadius = Number(centerDot.getAttribute('r'));
-    await expect(ringRadius - ringStroke / 2).toBeGreaterThan(centerRadius);
+
+    for (let i = 0; i < circles.length - 1; i += 1) {
+      const outer = circles[i];
+      const inner = circles[i + 1];
+      const outerRadius = Number(outer.getAttribute('r'));
+      const outerHalfStroke = Number(outer.getAttribute('stroke-width') ?? 0) / 2;
+      const innerRadius = Number(inner.getAttribute('r'));
+      const innerHalfStroke = Number(inner.getAttribute('stroke-width') ?? 0) / 2;
+
+      await expect(outerRadius - outerHalfStroke).toBeGreaterThan(
+        innerRadius + innerHalfStroke,
+      );
+    }
   },
 };
 
