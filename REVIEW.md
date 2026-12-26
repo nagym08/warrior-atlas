@@ -22,7 +22,7 @@ It is intentionally **model- and harness-agnostic**: any coding agent (Gemini, C
 
 | Severity | Label | Meaning | Action Required |
 |---|---|---|---|
-| **`P0`** | **Critical / Broken** | Runtime crash, broken interaction flow, keyboard trap, severe WCAG failure, broken 3D framing/WebGL leak, or data corruption. | **Blocks merge / handoff.** Must fix immediately. |
+| **`P0`** | **Critical / Broken / Security Leak** | Exposed API keys/secrets/tokens/credentials/sensitive files, runtime crash, broken interaction flow, keyboard trap, severe WCAG failure, broken 3D framing/WebGL leak, or data corruption. | **Blocks merge / handoff.** Must fix (and rotate leaked secrets) immediately. |
 | **`P1`** | **Spec / Architecture Defect** | Clear deviation from `docs/design/ui-design-spec.md`, `docs/design/mockups/index.html`, or codebase invariants; missing behavioral tests for interactive logic; visual clipping/overlap. | **Blocks merge / handoff.** Must fix before completion unless explicitly waived by the user. |
 | **`P2`** | **Worth Considering** | Meaningful simplification, edge-case hardening, or UX polish question where product judgment is helpful. | Surface concisely in handoff (max 3); does not block. |
 
@@ -31,6 +31,7 @@ It is intentionally **model- and harness-agnostic**: any coding agent (Gemini, C
 ## 3. Universal Engineering & Test Quality Invariants
 
 * *(Portable across projects)*
+- **Zero Secrets & Sensitive Data (`P0`):** No API keys, bearer tokens, passwords, private keys, `.env` files, credential JSONs, internal/private endpoints, or sensitive personal data may ever appear in source code, tests, stories, scripts, docs, or CI configs. All secrets must come strictly from runtime environment variables (`process.env.*` / GitHub Actions Secrets).
 - **State Ownership & Purity:** Derived data (filtered lists, highlight ranges, active counts, unobstructed rect math) must be computed deterministically rather than duplicated in mutable state or synchronized via fragile `useEffect` chains.
 - **Behavioral Tests Over Tautologies:** Tests (unit tests and Storybook `play` functions) must verify **observable user behavior and state transitions** (keyboard navigation, ARIA attributes, callbacks fired, edge/empty states), not merely assert that a component mounted without throwing.
 - **Boundary Safety:** Handle empty datasets, zero search matches, rapid repeated keystrokes/clicks, and missing optional fields without throwing or rendering broken UI shells.

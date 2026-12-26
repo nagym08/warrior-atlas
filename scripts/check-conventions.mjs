@@ -334,10 +334,110 @@ function checkTrackedScratchFilesAndGit() {
   }
 }
 
+function checkSecretsAndSensitiveFiles() {
+  let candidateRelPaths = [];
+  try {
+    const trackedOut = execFileSync('git', ['ls-files', '-z'], {
+      cwd: ROOT_DIR,
+      encoding: 'utf8',
+    });
+    const untrackedOut = execFileSync(
+      'git',
+      ['ls-files', '--others', '--exclude-standard', '-z'],
+      { cwd: ROOT_DIR, encoding: 'utf8' },
+    );
+    candidateRelPaths = Array.from(
+      new Set([
+        ...trackedOut.split('\0').filter(Boolean),
+        ...untrackedOut.split('\0').filter(Boolean),
+      ]),
+    );
+  } catch {
+    return;
+  }
+
+  const forbiddenFilePatterns = [
+    { regex: /(?:^|\/)\.env(?:\..+)?$/, allow: /(?:^|\/)\.env\.example$/, label: '.env file' },
+    { regex: /\.(?:pem|key|p12|pfx|keystore|jks)$/i, label: 'private key / certificate file' },
+    { regex: /(?:^|\/)id_(?:rsa|ed25519|ecdsa|dsa)(?:\.pub)?$/i, label: 'SSH key file' },
+    {
+      regex: /(?:^|\/)(?:\.npmrc|\.pypirc|\.netrc|credentials\.json|service[-_]?account.*\.json)$/i,
+      label: 'credential config file',
+    },
+  ];
+
+  const secretContentPatterns = [
+    {
+      name: 'Private key block',
+      regex: /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
+    },
+    {
+      name: 'Anthropic API key',
+      regex: /\bsk-ant-(?:api\d{2}-)?[A-Za-z0-9_-]{20,}\b/,
+    },
+    {
+      name: 'OpenAI API key',
+      regex: /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9]{20,}T3BlbkFJ[A-Za-z0-9]{20,}\b|\bsk-proj-[A-Za-z0-9_-]{32,}\b/,
+    },
+    {
+      name: 'Google / Gemini API key',
+      regex: /\bAIza[0-9A-Za-z_-]{35}\b/,
+    },
+    {
+      name: 'GitHub token',
+      regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b/,
+    },
+    {
+      name: 'AWS access key ID',
+      regex: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/,
+    },
+    {
+      name: 'Slack / HuggingFace / OpenRouter token',
+      regex: /\bxox[baprs]-[0-9A-Za-z-]{24,}\b|\bhf_[A-Za-z0-9]{30,}\b|\bsk-or-v1-[0-9a-f]{48,}\b/,
+    },
+  ];
+
+  const binaryExts = new Set(['.glb', '.png', '.jpg', '.jpeg', '.webp', '.woff', '.woff2', '.ico']);
+
+  for (const rel of candidateRelPaths) {
+    const full = path.join(ROOT_DIR, rel);
+    for (const rule of forbiddenFilePatterns) {
+      if (rule.regex.test(rel) && !(rule.allow && rule.allow.test(rel))) {
+        report(
+          full,
+          `Sensitive ${rule.label} must never be committed or left unignored in the repository.`,
+        );
+      }
+    }
+
+    if (rel === 'pnpm-lock.yaml' || binaryExts.has(path.extname(rel).toLowerCase())) {
+      continue;
+    }
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+      continue;
+    }
+
+    const content = fs.readFileSync(full, 'utf8');
+    const lines = content.split('\n');
+    lines.forEach((ln, idx) => {
+      for (const pat of secretContentPatterns) {
+        if (pat.regex.test(ln)) {
+          report(
+            full,
+            `Potential hardcoded secret detected (${pat.name}). Remove immediately and rotate if real.`,
+            idx + 1,
+          );
+        }
+      }
+    });
+  }
+}
+
 checkNoBarrelsCommentsAndImports();
 checkComponentStructure();
 checkCssModulesTokens();
 check3dAssetMetadata();
+checkSecretsAndSensitiveFiles();
 checkTrackedScratchFilesAndGit();
 
 if (errors.length > 0) {
@@ -348,5 +448,7 @@ if (errors.length > 0) {
   console.error('');
   process.exit(1);
 } else {
-  console.log('✔ All codebase, token, Story colocation, and asset conventions passed.');
+  console.log(
+    '✔ All codebase, token, Story colocation, asset, and zero-secret security checks passed.',
+  );
 }

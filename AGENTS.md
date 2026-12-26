@@ -33,6 +33,7 @@ Match the commit type and scope to the branch:
 3. **Zero Source Comments:** Keep all files under `src/` (`*.ts`, `*.tsx`, `*.css`) completely free of code comments so code stays self-documenting (only the TypeScript triple-slash references in `src/vite-env.d.ts` are permitted).
 4. **Design Tokens Only:** Style with plain CSS Modules (`*.module.css`) consuming `src/styles/tokens.css`. Never hardcode hex/rgb/hsl colors or raw font stacks in CSS Modules.
 5. **Interactive Storybook Coverage:** Every component's `*.stories.tsx` must include at least one `storybook/test` `play` interaction test verifying user-observable behavior and accessibility states.
+6. **Zero Secrets & Sensitive Data:** Never hardcode, stage, or commit API keys, tokens, credentials, private keys, `.env` files, internal URLs/endpoints, or sensitive personal data anywhere in source files, tests, docs, scripts, or commit messages. Always inspect `git status` and `git diff --staged` before every commit to explicitly confirm zero sensitive data is included.
 
 ---
 
@@ -47,7 +48,7 @@ Run and ensure **100% green** exit status:
 pnpm check
 ```
 
-(`pnpm check` runs TypeScript `typecheck`, `oxlint`, `check:conventions`, Vitest unit & story `play` tests, production Vite build, static Storybook build, and headless Chromium + `axe-core` WCAG accessibility verification.)
+(`pnpm check` runs TypeScript `typecheck`, `oxlint`, `check:conventions` including secret & sensitive-file scanning, Vitest unit & story `play` tests, production Vite build, static Storybook build, and headless Chromium + `axe-core` WCAG accessibility verification.)
 
 ### Step 2 — Visual & Context QA Packet (`pnpm qa:packet`)
 Whenever UI components, styles, tokens, stories, or 3D viewport code changed, generate fresh multi-viewport visual evidence:
@@ -66,4 +67,5 @@ Follow `.agents/skills/review-and-qa/SKILL.md` to audit the branch diff and `.qa
 ### Step 4 — Final Session Verification Receipt
 Include a concise **Verification Receipt** in your final response (and in any PR description):
 - **Machine Gates:** Pass status of `pnpm check` (typecheck, lint, conventions, unit/story tests, Chromium `axe` a11y, build).
+- **Security & Secret Check:** Explicit confirmation that staged/committed diffs and untracked files were audited and contain zero API keys, tokens, `.env` files, credentials, or other sensitive data.
 - **AI Review & Visual QA Verdict:** Summary of `P0`/`P1` issues caught & fixed during self-review, visual comparison against mockups/spec, and at most 3 `P2` design tradeoffs for human judgment.

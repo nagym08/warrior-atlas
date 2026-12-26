@@ -23,9 +23,16 @@ docs/*-handover.md
 npm-debug.log*
 pnpm-debug.log*
 
-# Local env files
-.env.local
-.env.*.local
+# Local env & sensitive credential files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
 
 # Asset build caches
 assets/great-helm/.cache/

@@ -22,6 +22,7 @@ You are the **Lead Review Verifier**. Receive the candidate findings from Lenses
 - **Branch:** `<branch>` vs `<base>`
 - **Verdict:** `PASS` | `PASS WITH P2 NOTES` | `CHANGES REQUIRED (P0/P1)`
 - **Deterministic Gates:** `<summary of pnpm check & browser axe results>`
+- **Security & Secret Audit:** `<explicit confirmation that diff & tracked/untracked files contain zero secrets, API keys, credentials, or sensitive data>`
 - **Stories Visually Inspected:** `<count>`
 
 ### Blocking Issues (`P0` / `P1`)

@@ -50,3 +50,4 @@ Apply [05-verifier-synthesizer.md](../../../tools/review/prompts/05-verifier-syn
 2. Deduplicate and rank into `P0` (Critical), `P1` (Spec/Architecture Defect), and `P2` (Worth Considering, max 3).
 3. **If executing during feature/bugfix implementation:** fix all `P0`/`P1` defects, re-run `pnpm check`, and if UI/styles/stories/3D changed, re-run `pnpm qa:packet` to refresh screenshots (capped at **max 2 remediation rounds**).
 4. **If executing as a standalone branch/PR review requested by the user:** present the structured `AI Review & Visual QA Report` (with embedded/linked visual evidence) before mutating code unless asked to fix immediately.
+5. **Before any `git commit` or `git push`:** explicitly inspect `git status` and `git diff --staged` to confirm zero API keys, tokens, `.env` files, credentials, or sensitive data are present, and record that confirmation in the report / Verification Receipt.

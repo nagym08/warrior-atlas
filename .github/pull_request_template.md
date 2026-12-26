@@ -6,9 +6,10 @@
 ### 1. Deterministic Machine Gates (`pnpm check`)
 - [ ] `pnpm typecheck` (`tsc --noEmit`) — 0 errors
 - [ ] `pnpm lint` (`oxlint`) — 0 warnings / 0 errors
-- [ ] `pnpm check:conventions` — flat components, no barrels, zero `src/` comments, token CSS Modules, 3D metadata
+- [ ] `pnpm check:conventions` — flat components, no barrels, zero `src/` comments, token CSS Modules, 3D metadata, secret & sensitive-file scan
 - [ ] `pnpm test` (`vitest run`) — all unit & Storybook `play` interaction tests green
 - [ ] `pnpm build` & `pnpm test:browser` — production builds + headless Chromium `axe-core` WCAG 2.2 AA audit green
+- [ ] **Security & Secret Confirmation:** Verified `git status` and full diff contain zero API keys, tokens, `.env` files, credentials, or sensitive data
 
 ### 2. Multi-Lens AI Review & Visual QA (`REVIEW.md`)
 - **Verdict:** `PASS` / `PASS WITH P2 NOTES`
