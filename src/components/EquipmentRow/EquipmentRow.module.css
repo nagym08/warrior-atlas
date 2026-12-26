@@ -85,3 +85,9 @@
 .matchTerm {
   font-style: italic;
 }
+
+.srInline {
+  font-size: 0;
+  line-height: 0;
+  clip-path: inset(50%);
+}

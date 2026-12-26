@@ -84,6 +84,9 @@ export const Default: Story = {
     await userEvent.hover(row);
     await expect(args.onHover).toHaveBeenCalledWith('eq_great_helm');
 
+    await userEvent.unhover(row);
+    await expect(args.onHover).toHaveBeenLastCalledWith(null);
+
     await userEvent.click(row);
     await expect(args.onSelect).toHaveBeenCalledWith('eq_great_helm');
   },
@@ -163,8 +166,26 @@ export const MobileSheetRow: Story = {
     variant: 'sheet',
     selected: true,
   },
+  render: (args) => (
+    <>
+      <EquipmentRow
+        {...args}
+        piece={helm}
+        layer={outerLayer}
+        zoneLabel="Head"
+        selected={false}
+      />
+      <EquipmentRow {...args} />
+    </>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const unselectedRow = canvas.getByRole('treeitem', {
+      name: 'Great helm, outer layer, head',
+    });
+    await expect(unselectedRow).toHaveAttribute('aria-selected', 'false');
+    await expect(unselectedRow.querySelectorAll('svg')).toHaveLength(2);
+
     const row = canvas.getByRole('treeitem', { name: 'Mail hauberk, middle layer, torso' });
     await expect(row).toHaveAttribute('aria-selected', 'true');
   },

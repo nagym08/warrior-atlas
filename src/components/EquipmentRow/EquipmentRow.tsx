@@ -1,4 +1,4 @@
-import { EyeOff } from 'lucide-react';
+import { ChevronRight, EyeOff } from 'lucide-react';
 import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 import { HighlightedText } from '@/components/HighlightedText/HighlightedText';
 import { LayerDepthGlyph } from '@/components/LayerDepthGlyph/LayerDepthGlyph';
@@ -56,8 +56,7 @@ export function EquipmentRow({
       ? searchMatch
       : null;
 
-  const accessibleName = [
-    piece.name,
+  const srContext = [
     `${layer.label.toLowerCase()} layer`,
     zoneLabel.toLowerCase(),
     visibilityLabel,
@@ -130,6 +129,14 @@ export function EquipmentRow({
       );
     }
 
+    if (variant === 'sheet') {
+      return (
+        <span className={styles.tag} aria-hidden="true">
+          <ChevronRight size={14} strokeWidth={1.7} />
+        </span>
+      );
+    }
+
     return null;
   };
 
@@ -138,18 +145,17 @@ export function EquipmentRow({
       ref={ref}
       role="treeitem"
       aria-selected={selected}
-      aria-label={accessibleName}
       tabIndex={tabIndex}
       className={classNames}
       onClick={handleClick}
       onMouseEnter={() => onHover(piece.id)}
+      onMouseLeave={() => onHover(null)}
       onFocus={(event) => {
         event.stopPropagation();
         onFocusRow(piece.id);
         onHover(piece.id);
       }}
       onKeyDown={(event) => {
-        event.stopPropagation();
         onKeyDown(piece.id, event);
       }}
     >
@@ -160,6 +166,7 @@ export function EquipmentRow({
         ) : (
           piece.name
         )}
+        <span className={styles.srInline}>{`, ${srContext}`}</span>
       </span>
       {renderRightTag()}
     </li>
