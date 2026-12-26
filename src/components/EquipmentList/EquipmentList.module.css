@@ -52,7 +52,8 @@
 }
 
 .sheet .groupHeader {
-  padding: 12px var(--space-3) 6px;
+  min-height: 48px;
+  padding: 8px var(--space-3);
 }
 
 .groupHeader:hover {
@@ -67,14 +68,10 @@
   color: var(--text-muted);
 }
 
-.groupItem:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.groupItem:focus-visible > .groupHeader {
+.groupHeader:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
+  box-shadow: none;
   background: var(--surface-3);
   color: var(--text-primary);
 }
@@ -108,6 +105,12 @@
   padding: 0;
 }
 
+.emptyWrap {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .empty {
   margin: var(--space-3) var(--space-3) var(--space-4);
   padding: var(--space-4);
@@ -132,13 +135,25 @@
   color: var(--text-secondary);
 }
 
+.sheet .emptyNote {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+}
+
+@media (max-width: 767px) {
+  .emptyNote {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-lh);
+  }
+}
+
 .emptyAction {
   appearance: none;
   background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
@@ -148,6 +163,11 @@
   transition:
     background-color var(--motion-fast) var(--ease-out),
     border-color var(--motion-fast) var(--ease-out);
+}
+
+.sheet .emptyAction {
+  min-height: 48px;
+  font-size: 15px;
 }
 
 .emptyAction:hover {

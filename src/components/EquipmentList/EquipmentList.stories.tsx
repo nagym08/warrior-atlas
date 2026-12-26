@@ -67,14 +67,14 @@ export const GroupedByZone: Story = {
     const canvas = within(canvasElement);
     const tree = canvas.getByRole('tree', { name: 'Equipment list' });
     const headGroup = within(tree).getByRole('treeitem', { name: 'Head, 3 pieces' });
-    const headItems = within(headGroup)
-      .getAllByRole('treeitem')
-      .map((item) => item.getAttribute('aria-label'));
-    await expect(headItems).toEqual([
-      'Great helm, outer layer, head',
-      'Mail coif, middle layer, head',
-      'Arming cap, inner layer, head',
-    ]);
+    await expect(headGroup).toHaveAttribute('aria-expanded', 'true');
+
+    const headList = within(tree).getByRole('group', { name: 'Head' });
+    const headItems = within(headList).getAllByRole('treeitem');
+    await expect(headItems).toHaveLength(3);
+    await expect(headItems[0]).toHaveAccessibleName('Great helm, outer layer, head');
+    await expect(headItems[1]).toHaveAccessibleName('Mail coif, middle layer, head');
+    await expect(headItems[2]).toHaveAccessibleName('Arming cap, inner layer, head');
   },
 };
 
