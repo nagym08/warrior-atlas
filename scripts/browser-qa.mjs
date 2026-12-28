@@ -31,7 +31,16 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.glb': 'model/gltf-binary',
+  '.webp': 'image/webp',
+  '.ktx2': 'image/ktx2',
+  '.hdr': 'application/octet-stream',
+  '.wasm': 'application/wasm',
 };
+
+const CHROMIUM_ARGS =
+  process.platform === 'linux'
+    ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+    : [];
 
 function isInsideRoot(targetPath, rootDir) {
   return targetPath === rootDir || targetPath.startsWith(`${rootDir}${path.sep}`);
@@ -43,6 +52,10 @@ async function mountStaticDirOnOrigin(context, originHost, rootDir) {
   await context.route('**/*', async (route) => {
     const reqUrl = new URL(route.request().url());
     if (reqUrl.hostname !== originHost) {
+      if (reqUrl.hostname.endsWith('googleapis.com') || reqUrl.hostname.endsWith('gstatic.com')) {
+        await route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+        return;
+      }
       await route.abort();
       return;
     }
@@ -312,7 +325,7 @@ async function main() {
     }
   }
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: CHROMIUM_ARGS });
   const failures = [];
   const storyReports = [];
   let mockupScreenshots = [];
@@ -338,6 +351,7 @@ async function main() {
           const page = await context.newPage();
           const pageErrors = [];
           const consoleErrors = [];
+          const httpFailures = [];
 
           page.on('pageerror', (err) => {
             pageErrors.push(err.message);
@@ -347,10 +361,20 @@ async function main() {
               consoleErrors.push(msg.text());
             }
           });
+          page.on('response', (res) => {
+            const resUrl = new URL(res.url());
+            if (resUrl.hostname === 'storybook.local' && res.status() >= 400) {
+              httpFailures.push(`HTTP ${res.status()} on ${resUrl.pathname}`);
+            }
+          });
 
           const playUrl = `http://storybook.local/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`;
           await page.goto(playUrl, { waitUntil: 'load' });
           await waitForStorybookRenderSettled(page);
+          await page.waitForFunction(
+            () => !document.querySelector('[data-qa-loading="true"], [data-testid="piece-loading"]'),
+            { timeout: 10000 },
+          );
 
           const sbErrorText = await inspectStorybookRenderState(page);
 
@@ -364,6 +388,16 @@ async function main() {
             const cleanUrl = `${playUrl}&embed=true`;
             await page.goto(cleanUrl, { waitUntil: 'load' });
             await waitForStorybookRenderSettled(page);
+            await page.waitForFunction(
+              () => !document.querySelector('[data-qa-loading="true"], [data-testid="piece-loading"]'),
+              { timeout: 10000 },
+            );
+            await page.evaluate(
+              () =>
+                new Promise((resolve) => {
+                  requestAnimationFrame(() => requestAnimationFrame(resolve));
+                }),
+            );
 
             const desktopFile = path.join(
               QA_OUT_DIR,
@@ -396,7 +430,11 @@ async function main() {
           }));
 
           const hasFailure =
-            Boolean(sbErrorText) || pageErrors.length > 0 || axeViolations.length > 0;
+            Boolean(sbErrorText) ||
+            pageErrors.length > 0 ||
+            consoleErrors.length > 0 ||
+            httpFailures.length > 0 ||
+            axeViolations.length > 0;
 
           if (hasFailure) {
             failures.push({
@@ -405,6 +443,7 @@ async function main() {
               sbErrorText,
               pageErrors,
               consoleErrors,
+              httpFailures,
               axeViolations,
             });
             console.error(`  ✖ ${story.title} / ${story.name}`);
@@ -420,6 +459,7 @@ async function main() {
             passed: !hasFailure,
             pageErrors,
             consoleErrors,
+            httpFailures,
             axeViolationCount: axeViolations.length,
             axeViolations,
             screenshots: storyScreenshots,
@@ -489,6 +529,12 @@ async function main() {
       if (f.sbErrorText) console.error(`      Storybook error: ${f.sbErrorText}`);
       for (const pe of f.pageErrors) {
         console.error(`      Runtime error: ${pe}`);
+      }
+      for (const ce of f.consoleErrors || []) {
+        console.error(`      Console error: ${ce}`);
+      }
+      for (const hf of f.httpFailures || []) {
+        console.error(`      Asset error: ${hf}`);
       }
       for (const v of f.axeViolations) {
         console.error(`      Axe [${v.impact}] ${v.id}: ${v.help}`);

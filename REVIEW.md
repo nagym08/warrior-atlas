@@ -61,9 +61,11 @@ It is intentionally **model- and harness-agnostic**: any coding agent (Gemini, C
   - Docked panels (`EquipmentRail` 280px / 64px collapsed, `InfoPanel` 400px) and mobile bottom sheets must leave a clean unobstructed rect `U` so the 3D warrior and side-inspected piece are never occluded.
 - **Reduced Motion (§1.5):** Respect `prefers-reduced-motion: reduce` across CSS transitions and 3D camera/pose transitions.
 
-### 4.3 3D / WebGL / React Three Fiber (`SceneViewport`)
+### 4.3 3D / WebGL / React Three Fiber (`SceneViewport` / `PieceViewer`)
+- **Conditional `<Canvas>` Mount/Unmount & Context-Loss Lifecycle (`P0`):** When React Three Fiber unmounts a `<Canvas>` (for example, switching from a 3D piece to an empty/coming-soon HTML card), R3F calls `gl.forceContextLoss()` during teardown, synchronously firing `webglcontextlost` on the old canvas element. Any parent component that outlives `<Canvas>` **must** detach `webglcontextlost` listeners before/during `<Canvas>` unmount and reset or key context-loss state per `<Canvas>` mount cycle so re-selecting a 3D model (`Model A → Non-3D state → Model A`) never shows a false context-lost error or leaks listeners.
+- **Never Rely Only on Mocked `<Canvas>` in `jsdom` (`P1`):** Unit tests that mock `@react-three/fiber` hide real WebGL lifecycle, GLB loading, shader, and pointer/OrbitControls bugs. Every 3D/viewport change must pass unmocked real-Chromium round-trip transitions (`A → B → A`).
 - **Zero Per-Frame Allocations:** Never allocate `new THREE.Vector3()`, `Matrix4`, `Color`, arrays, or closures inside `useFrame` loops; pre-allocate scratch objects at module or `useRef` scope.
-- **Resource Disposal:** Geometries, materials, textures, and post-processing passes created imperatively must be disposed on unmount.
+- **Resource Disposal & Clean Console:** Geometries, materials, textures, and post-processing passes created imperatively must be disposed on unmount, and normal user interaction must emit zero browser `console.error` messages.
 - **Data-Driven Schema:** Components and 3D framing must derive zones, layers, and equipment from the `Warrior` schema (`docs/design/ui-design-spec.md` §6.1)—never hardcode `3` layers or medieval-only IDs into reusable UI components.
 
 ---

@@ -6,7 +6,9 @@ Evaluate the branch diff against `REVIEW.md` (§4.2–§4.3) and `docs/design/ui
 *(Fast-path: If the diff touches zero 3D/WebGL/Canvas, camera, asset-loading, or viewport safe-zone `U` layout code, verify there are no accidental render-thrashing loops in 2D UI hooks and return `NO_FINDINGS` immediately.)*
 
 ## Scope of This Lens
-1. **React Three Fiber & Three.js Hygiene:**
+1. **React Three Fiber & Three.js Lifecycle Hygiene:**
+   - **Conditional `<Canvas>` Unmount Trap (`P0`):** Verify what happens when `<Canvas>` unmounts while its parent React component stays mounted (e.g., switching `3D model → Coming soon / Empty state → 3D model`). R3F calls `forceContextLoss()` on `<Canvas>` unmount, firing `webglcontextlost`—ensure listeners are removed on `<Canvas>` teardown and context-loss state is scoped/reset per `<Canvas>` mount so round-trip re-selection never triggers a stuck error screen.
+   - **WebGL Probe Hygiene:** Ensure WebGL capability detection does not spam browser console errors or leak contexts across renders.
    - Flag any object allocation (`Vector3`, `Quaternion`, `Matrix4`, `Color`, arrays, closures) inside `useFrame` or high-frequency pointer-move handlers.
    - Verify imperative geometries, materials, textures, and event listeners are disposed on unmount.
 2. **Safe Zone `U` & Camera Framing:**

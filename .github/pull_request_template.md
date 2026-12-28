@@ -8,7 +8,8 @@
 - [ ] `pnpm lint` (`oxlint`) — 0 warnings / 0 errors
 - [ ] `pnpm check:conventions` — flat components, no barrels, zero `src/` comments, token CSS Modules, 3D metadata, secret & sensitive-file scan
 - [ ] `pnpm test` (`vitest run`) — all unit & Storybook `play` interaction tests green
-- [ ] `pnpm build` & `pnpm test:browser` — production builds + headless Chromium `axe-core` WCAG 2.2 AA audit green
+- [ ] `pnpm build`, `pnpm test:browser`, & `pnpm test:app` — production builds + headless Chromium Storybook & live `<App />` round-trip E2E + `axe-core` WCAG 2.2 AA + zero `console.error` audit green
+- [ ] **Live Browser Hand-Test:** Exercised interactive round-trip flows (`A → B → A`, pointer drag/zoom, resize) in a real browser with zero console errors
 - [ ] **Security & Secret Confirmation:** Verified `git status` and full diff contain zero API keys, tokens, `.env` files, credentials, or sensitive data
 
 ### 2. Multi-Lens AI Review & Visual QA (`REVIEW.md`)
