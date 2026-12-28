@@ -554,9 +554,12 @@ export const PieceScene = memo(function PieceScene({
 
   return (
     <>
-      <StudioLighting key={restoreNonce} />
+      <StudioLighting key={`lighting:${restoreNonce}`} />
 
-      <ModelErrorBoundary key={loadKey} onError={handleBoundaryError}>
+      <ModelErrorBoundary
+        key={`model:${loadKey}`}
+        onError={handleBoundaryError}
+      >
         <Suspense fallback={null}>
           <LoadedPieceModel
             key={loadKey}
@@ -568,7 +571,7 @@ export const PieceScene = memo(function PieceScene({
 
       {bounds && (
         <StudioContactShadow
-          key={`${loadKey}#${restoreNonce}`}
+          key={`shadow:${loadKey}:${restoreNonce}`}
           shadowY={shadowY}
           shadowScale={shadowScale}
           shadowFar={shadowFar}
@@ -581,7 +584,7 @@ export const PieceScene = memo(function PieceScene({
       />
 
       <StudioCameraRig
-        key={loadKey}
+        key={`camera:${loadKey}`}
         bounds={bounds}
         reducedMotion={reducedMotion}
         commandQueueRef={commandQueueRef}
