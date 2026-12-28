@@ -367,6 +367,17 @@ async function main() {
     }
   }
 
+  for (const appShot of qaPacket.appScreenshots || []) {
+    const img = safeQaImagePart(appShot);
+    if (img) {
+      visualUserParts.push({
+        type: 'text',
+        text: `Live Integrated <App /> Screenshot: ${appShot}`,
+      });
+      visualUserParts.push(img);
+    }
+  }
+
   const desktopMockups = (qaPacket.mockupReferences || []).slice(0, 4);
   const mobileMockups = (qaPacket.mockupReferences || [])
     .filter((m) => /\bM\d+/.test(m.title))

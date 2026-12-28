@@ -47,7 +47,7 @@ jobs:
       - name: Gate 3 — Production Vite Build
         run: pnpm build
 
-      - name: Gate 4 — Real-Browser Storybook, Axe WCAG A11y & Visual Evidence
+      - name: Gate 4 — Real-Browser Storybook, Live App Round-Trip E2E, Axe WCAG A11y & Visual Evidence
         run: pnpm qa:packet
 
       - name: Upload Visual QA Evidence Artifact

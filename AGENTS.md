@@ -48,16 +48,19 @@ Run and ensure **100% green** exit status:
 pnpm check
 ```
 
-(`pnpm check` runs TypeScript `typecheck`, `oxlint`, `check:conventions` including secret & sensitive-file scanning, Vitest unit & story `play` tests, production Vite build, static Storybook build, and headless Chromium + `axe-core` WCAG accessibility verification.)
+(`pnpm check` runs TypeScript `typecheck`, `oxlint`, `check:conventions` including secret & sensitive-file scanning, Vitest unit & story `play` tests, production Vite build, static Storybook build, headless Chromium Storybook + `axe-core` WCAG verification, **and** `pnpm test:app` live `<App />` interactive round-trip E2E + zero-console-error verification.)
 
-### Step 2 — Visual & Context QA Packet (`pnpm qa:packet`)
-Whenever UI components, styles, tokens, stories, or 3D viewport code changed, generate fresh multi-viewport visual evidence:
-
-```bash
-pnpm qa:packet
-```
-
-This renders affected Storybook stories in headless Chromium at Desktop (`1280×800`) and Mobile (`390×844`) viewports alongside reference mockups from `docs/design/mockups/index.html` into `.qa-output/`.
+### Step 2 — Live App Browser Hand-Test & Visual QA Packet (`pnpm qa:packet`)
+Whenever UI components, styles, tokens, stories, `App.tsx`, state, or 3D viewport code changed:
+1. **Generate Multi-Viewport Story + Live App Visual Evidence:**
+   ```bash
+   pnpm qa:packet
+   ```
+   This renders Storybook stories (`.qa-output/stories/`), reference mockups (`.qa-output/mockups/`), **and** multi-step interactive live `<App />` states (`.qa-output/app/`) in headless Chromium at Desktop (`1280×800`) and Mobile (`390×844`) viewports while failing on any `console.error`, uncaught exception, UI alert banner, or failed local asset load.
+2. **Interactive Exploratory Browser Hand-Test (Never Rely Only on `jsdom` Mocks or Static First Frames):**
+   Open the running application (`pnpm dev` or `pnpm preview`) in an interactive browser tool (e.g., Antigravity `browser` subagent, Playwright/DevTools MCP, or a custom Playwright interactive script) and hand-test the actual user flows end-to-end:
+   - Exercise **round-trip state transitions** (`State A → State B → back to State A`, `Select modeled piece → Select unmodeled piece → Re-select modeled piece`, `Escape → Re-select`, rapid clicking, rail collapse/expand `L` while 3D canvas resizes, desktop ↔ mobile viewport resize, and real mouse drag/wheel zoom on `<canvas>`).
+   - Inspect browser DevTools console and network logs to confirm **zero runtime/WebGL console errors** and **zero failed asset requests**.
 
 ### Step 3 — Independent Multi-Lens AI Review & Visual Critique
 Follow `.agents/skills/review-and-qa/SKILL.md` to audit the branch diff and `.qa-output/` screenshots against `REVIEW.md` and `docs/design/ui-design-spec.md`:
@@ -66,6 +69,7 @@ Follow `.agents/skills/review-and-qa/SKILL.md` to audit the branch diff and `.qa
 
 ### Step 4 — Final Session Verification Receipt
 Include a concise **Verification Receipt** in your final response (and in any PR description):
-- **Machine Gates:** Pass status of `pnpm check` (typecheck, lint, conventions, unit/story tests, Chromium `axe` a11y, build).
+- **Machine Gates:** Pass status of `pnpm check` (typecheck, lint, conventions, unit/story tests, Chromium `axe` a11y, live `<App />` E2E `test:app`, build).
+- **Live Browser Hand-Test:** Summary of interactive flows & round-trip transitions exercised in the real browser (`A → B → A`, pointer drag/zoom, resize) + confirmation of **zero browser console errors**.
 - **Security & Secret Check:** Explicit confirmation that staged/committed diffs and untracked files were audited and contain zero API keys, tokens, `.env` files, credentials, or other sensitive data.
 - **AI Review & Visual QA Verdict:** Summary of `P0`/`P1` issues caught & fixed during self-review, visual comparison against mockups/spec, and at most 3 `P2` design tradeoffs for human judgment.
