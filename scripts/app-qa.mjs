@@ -239,7 +239,37 @@ async function main() {
           `[3. Second Selection] Expected "${secondLabel}" to have aria-selected="true"`,
         );
       }
+      await exerciseCanvasIfPresent(page, `3. Second Selection (${secondLabel})`, failures);
       await checkNoAlertsOrAxeViolations(page, `3. Second Selection (${secondLabel})`, failures);
+
+      for (let i = 0; i < rowCount; i += 1) {
+        if (i === firstRowIdx || i === secondRowIdx) continue;
+        const rowLabel =
+          (await leafRows.nth(i).getAttribute('aria-label')) || `item-${i}`;
+        await leafRows.nth(i).click();
+        await waitForLoadingSettled(page);
+        if ((await leafRows.nth(i).getAttribute('aria-selected')) !== 'true') {
+          failures.push(
+            `[3.${i} All-Pieces Sweep] Expected "${rowLabel}" to have aria-selected="true"`,
+          );
+        }
+        const hasCanvas = await exerciseCanvasIfPresent(
+          page,
+          `3.${i} All-Pieces Sweep (${rowLabel})`,
+          failures,
+        );
+        if (!hasCanvas) {
+          failures.push(
+            `[3.${i} All-Pieces Sweep] Expected WebGL <canvas> to mount for "${rowLabel}"`,
+          );
+        }
+        const alerts = await page.locator('[role="alert"]').count();
+        if (alerts > 0) {
+          failures.push(
+            `[3.${i} All-Pieces Sweep] Unexpected error alert while rendering "${rowLabel}"`,
+          );
+        }
+      }
 
       await leafRows.nth(firstRowIdx).click();
       await waitForLoadingSettled(page);

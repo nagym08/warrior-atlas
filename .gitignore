@@ -34,5 +34,7 @@ pnpm-debug.log*
 *credentials*.json
 *service-account*.json
 
-# Asset build caches
-assets/great-helm/.cache/
+# Local 3D models & private asset workspace (3D generators live in private warrior-atlas-assets repo)
+/assets/
+public/models/*.glb
+public/models/.ci-stubs

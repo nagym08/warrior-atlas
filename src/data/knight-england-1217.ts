@@ -1,3 +1,4 @@
+import { resolveModelUrl } from '@/data/modelUrl';
 import { IconName } from '@/types/icon';
 import type { Warrior } from '@/types/warrior';
 
@@ -43,7 +44,7 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
   summary:
     'The kit is reconstructed as typical for an English knight of about 1217, the year William Marshal led the royal army at the Battle of Lincoln. The arms are his, as recorded by Matthew Paris.',
   model: {
-    url: '/models/great_helm.glb',
+    url: resolveModelUrl('great_helm.glb'),
     sizeBytes: 2_186_764,
     posterUrl: '/models/knight-poster.svg',
   },
@@ -68,7 +69,7 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       layerId: 'outer',
       meshNames: ['eq_great_helm'],
       model: {
-        url: '/models/great_helm.glb',
+        url: resolveModelUrl('great_helm.glb'),
         sizeBytes: 2_186_764,
       },
       poses: {
@@ -167,6 +168,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['head'],
       layerId: 'middle',
       meshNames: ['eq_mail_coif'],
+      model: {
+        url: resolveModelUrl('mail_coif.glb'),
+        sizeBytes: 3_758_584,
+      },
       poses: {
         exploded: { position: [0.38, 0.25, 0.1] },
       },
@@ -227,6 +232,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['head'],
       layerId: 'inner',
       meshNames: ['eq_arming_cap'],
+      model: {
+        url: resolveModelUrl('arming_cap.glb'),
+        sizeBytes: 2_566_996,
+      },
       poses: {
         exploded: { position: [0.22, 0.15, 0.05] },
       },
@@ -287,6 +296,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['torso'],
       layerId: 'outer',
       meshNames: ['eq_surcoat'],
+      model: {
+        url: resolveModelUrl('surcoat.glb'),
+        sizeBytes: 2_942_764,
+      },
       poses: {
         exploded: { position: [0.75, -0.05, 0.18] },
       },
@@ -362,6 +375,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['torso'],
       layerId: 'middle',
       meshNames: ['eq_mail_hauberk'],
+      model: {
+        url: resolveModelUrl('mail_hauberk.glb'),
+        sizeBytes: 4_434_264,
+      },
       poses: {
         exploded: { position: [0.5, -0.05, 0.12] },
       },
@@ -432,6 +449,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['torso'],
       layerId: 'inner',
       meshNames: ['eq_gambeson'],
+      model: {
+        url: resolveModelUrl('gambeson.glb'),
+        sizeBytes: 3_749_172,
+      },
       poses: {
         exploded: { position: [0.25, -0.05, 0.06] },
       },
@@ -517,6 +538,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['legs'],
       layerId: 'middle',
       meshNames: ['eq_mail_chausses'],
+      model: {
+        url: resolveModelUrl('mail_chausses.glb'),
+        sizeBytes: 4_009_084,
+      },
       poses: {
         exploded: { position: [-0.32, -0.35, 0.08] },
       },
@@ -577,6 +602,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['legs'],
       layerId: 'inner',
       meshNames: ['eq_hose_padding'],
+      model: {
+        url: resolveModelUrl('hose_padding.glb'),
+        sizeBytes: 3_670_672,
+      },
       poses: {
         exploded: { position: [0, -0.25, 0] },
       },
@@ -627,6 +656,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['held'],
       layerId: 'outer',
       meshNames: ['eq_shield'],
+      model: {
+        url: resolveModelUrl('shield.glb'),
+        sizeBytes: 2_030_996,
+      },
       poses: {
         exploded: { position: [-0.62, -0.05, 0.12] },
       },
@@ -687,6 +720,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['held'],
       layerId: 'outer',
       meshNames: ['eq_sword_belt'],
+      model: {
+        url: resolveModelUrl('sword_belt.glb'),
+        sizeBytes: 2_762_912,
+      },
       poses: {
         exploded: { position: [-0.45, -0.25, -0.1] },
       },

@@ -19,6 +19,7 @@ export const FRAMED_FILL_RATIO = 0.62;
 export interface PieceBounds {
   center: [number, number, number];
   radius: number;
+  horizontalRadius?: number;
   height: number;
 }
 
@@ -55,24 +56,37 @@ export function computeFramedCameraDistance(
   boundingRadius: number,
   fovDegrees: number,
   aspect: number,
+  horizontalRadius: number = boundingRadius,
 ): number {
   const safeRadius = Math.max(boundingRadius, 0.05);
+  const safeHorizontalRadius = Math.min(
+    safeRadius,
+    Math.max(horizontalRadius, 0.05),
+  );
   const safeAspect = Math.max(aspect, 0.1);
   const halfVerticalFov = THREE.MathUtils.degToRad(fovDegrees) / 2;
   const halfHorizontalFov = Math.atan(Math.tan(halfVerticalFov) * safeAspect);
-  const limitingHalfFov = Math.min(halfVerticalFov, halfHorizontalFov);
-  const projectedRadius = safeRadius / FRAMED_FILL_RATIO;
-  return projectedRadius / Math.sin(limitingHalfFov);
+  const verticalDistance =
+    safeRadius / FRAMED_FILL_RATIO / Math.sin(halfVerticalFov);
+  const horizontalDistance =
+    safeHorizontalRadius / FRAMED_FILL_RATIO / Math.sin(halfHorizontalFov);
+  return Math.max(verticalDistance, horizontalDistance);
 }
 
 export function computeCameraLimits(
   boundingRadius: number,
   fovDegrees: number,
   aspect: number,
+  horizontalRadius: number = boundingRadius,
 ): CameraLimits {
   const safeRadius = Math.max(boundingRadius, 0.05);
   const minDistance = safeRadius * MIN_DISTANCE_RADIUS_MULTIPLIER;
-  const rawFramed = computeFramedCameraDistance(safeRadius, fovDegrees, aspect);
+  const rawFramed = computeFramedCameraDistance(
+    safeRadius,
+    fovDegrees,
+    aspect,
+    horizontalRadius,
+  );
   const framedDistance = Math.max(rawFramed, minDistance * 1.25);
   const maxDistance = Math.max(
     safeRadius * MAX_DISTANCE_RADIUS_MULTIPLIER,

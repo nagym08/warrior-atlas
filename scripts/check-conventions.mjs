@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +8,8 @@ import { parseSync } from 'vite';
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC_DIR = path.join(ROOT_DIR, 'src');
 const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
-const ASSETS_DIR = path.join(ROOT_DIR, 'assets');
+const PUBLIC_MODELS_DIR = path.join(ROOT_DIR, 'public', 'models');
+const MODELS_MANIFEST_PATH = path.join(ROOT_DIR, 'models-manifest.json');
 
 const args = new Set(process.argv.slice(2));
 const checkGit = args.has('--git');
@@ -223,28 +225,67 @@ function checkCssModulesTokens() {
 }
 
 function check3dAssetMetadata() {
-  const metaFiles = walkFiles(ASSETS_DIR).filter((f) => path.basename(f) === 'metadata.json');
-  for (const file of metaFiles) {
-    let data;
-    try {
-      data = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch (err) {
-      report(file, `Invalid JSON in 3D asset metadata: ${err.message}`);
+  const isCiStubMode = fs.existsSync(path.join(PUBLIC_MODELS_DIR, '.ci-stubs'));
+
+  if (!fs.existsSync(MODELS_MANIFEST_PATH)) {
+    report(
+      MODELS_MANIFEST_PATH,
+      'Missing models-manifest.json; run `pnpm models:manifest` after placing 3D assets in public/models/.',
+    );
+    return;
+  }
+
+  let entries = [];
+  try {
+    const manifest = JSON.parse(fs.readFileSync(MODELS_MANIFEST_PATH, 'utf8'));
+    entries = Array.isArray(manifest.models) ? manifest.models : [];
+  } catch (err) {
+    report(MODELS_MANIFEST_PATH, `Invalid JSON in models-manifest.json: ${err.message}`);
+    return;
+  }
+
+  if (entries.length === 0) {
+    report(MODELS_MANIFEST_PATH, 'models-manifest.json must declare at least one 3D model.');
+    return;
+  }
+
+  for (const entry of entries) {
+    if (!entry.id || !entry.file) {
+      report(MODELS_MANIFEST_PATH, 'Every models-manifest.json entry must have "id" and "file".');
       continue;
     }
+    if (typeof entry.sizeBytes !== 'number' || entry.sizeBytes <= 0) {
+      report(MODELS_MANIFEST_PATH, `Invalid sizeBytes on "${entry.id}" in models-manifest.json.`);
+      continue;
+    }
+    if (entry.sizeBytes > 5 * 1024 * 1024) {
+      report(
+        MODELS_MANIFEST_PATH,
+        `3D model "${entry.file}" exceeds 5 MB budget (${entry.sizeBytes} bytes).`,
+      );
+    }
+    if (!/^[a-f0-9]{64}$/.test(entry.sha256 || '')) {
+      report(
+        MODELS_MANIFEST_PATH,
+        `Manifest entry for "${entry.id}" must include a valid 64-char hex sha256 digest.`,
+      );
+    }
 
-    const glbPath = path.join(path.dirname(file), data.file || '');
-    if (!data.file || !fs.existsSync(glbPath)) {
-      report(file, `Referenced GLB file "${data.file}" does not exist.`);
-    }
-    if (data.verification && data.verification.all_pass !== true) {
-      report(file, '3D asset verification.all_pass must be true.');
-    }
-    if (typeof data.file_size_bytes === 'number' && data.file_size_bytes > 5 * 1024 * 1024) {
-      report(file, `3D asset exceeds 5 MB budget (${data.file_size_bytes} bytes).`);
-    }
-    if (data.orientation && (data.orientation.up !== '+Y' || data.orientation.front !== '+Z')) {
-      report(file, '3D asset orientation must follow glTF +Y up / +Z front convention.');
+    const publicGlbPath = path.join(PUBLIC_MODELS_DIR, entry.file);
+    if (!fs.existsSync(publicGlbPath)) {
+      report(
+        publicGlbPath,
+        `Local GLB file "public/models/${entry.file}" is missing; run \`pnpm models:pull\`.`,
+      );
+    } else if (!isCiStubMode) {
+      const buf = fs.readFileSync(publicGlbPath);
+      const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
+      if (buf.length !== entry.sizeBytes || actualSha !== entry.sha256) {
+        report(
+          publicGlbPath,
+          `Local GLB "public/models/${entry.file}" does not match models-manifest.json (run \`pnpm models:manifest\` or \`pnpm models:pull -- --force\`).`,
+        );
+      }
     }
   }
 }
@@ -269,6 +310,15 @@ function checkTrackedScratchFilesAndGit() {
         path.join(ROOT_DIR, rel),
         'Working session handover file must not be tracked in git.',
       );
+    }
+    if (rel.startsWith('assets/') || rel.endsWith('.glb')) {
+      report(
+        path.join(ROOT_DIR, rel),
+        '3D generator scripts (assets/*) and binary models (.glb) must not be tracked in the public repository; keep generators in private warrior-atlas-assets and register hashes in models-manifest.json.',
+      );
+    }
+    if (path.basename(rel) === '.DS_Store') {
+      report(path.join(ROOT_DIR, rel), '.DS_Store must not be tracked in git.');
     }
   }
 

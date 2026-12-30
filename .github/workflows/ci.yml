@@ -35,6 +35,11 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Hydrate 3D Models from CDN
+        env:
+          MODELS_CDN_BASE_URL: ${{ vars.MODELS_CDN_BASE_URL }}
+        run: pnpm models:pull -- --ci-stub-if-unconfigured
+
       - name: Gate 1 — Fast Static & Convention Checks
         run: |
           pnpm typecheck
