@@ -1,17 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from '@/App.module.css';
 import { EquipmentRail } from '@/components/EquipmentRail/EquipmentRail';
+import { PieceViewer } from '@/components/PieceViewer/PieceViewer';
 import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
 import { searchEquipment } from '@/state/search';
 import type { GroupByMode } from '@/types/warrior';
 
+function isCompactViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(max-width: 767px)').matches;
+}
+
 export function App() {
   const [selectedPieceId, setSelectedPieceId] = useState<string | null>(null);
   const [hoveredPieceId, setHoveredPieceId] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(isCompactViewport);
   const [groupBy, setGroupBy] = useState<GroupByMode>('zone');
   const [query, setQuery] = useState('');
   const [pendingSearchFocus, setPendingSearchFocus] = useState(false);
+  const [resetViewNonce, setResetViewNonce] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const searchResult = useMemo(
@@ -23,6 +32,51 @@ export function App() {
       ),
     [query],
   );
+
+  const modeledPieces = useMemo(
+    () => KNIGHT_ENGLAND_1217.pieces.filter((piece) => Boolean(piece.model)),
+    [],
+  );
+
+  const selectedPiece = useMemo(
+    () =>
+      selectedPieceId
+        ? (KNIGHT_ENGLAND_1217.pieces.find(
+            (piece) => piece.id === selectedPieceId,
+          ) ?? null)
+        : null,
+    [selectedPieceId],
+  );
+
+  const selectedZoneLabel = useMemo(() => {
+    if (!selectedPiece) return undefined;
+    return KNIGHT_ENGLAND_1217.zones.find(
+      (zone) => zone.id === selectedPiece.zoneIds[0],
+    )?.label;
+  }, [selectedPiece]);
+
+  const selectedLayerLabel = useMemo(() => {
+    if (!selectedPiece) return undefined;
+    return KNIGHT_ENGLAND_1217.layers.find(
+      (layer) => layer.id === selectedPiece.layerId,
+    )?.label;
+  }, [selectedPiece]);
+
+  const hasActiveModel = Boolean(selectedPiece?.model);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setCollapsed(true);
+      }
+    };
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener('change', handleViewportChange);
+  }, []);
 
   useEffect(() => {
     if (!pendingSearchFocus || collapsed) return;
@@ -60,6 +114,9 @@ export function App() {
         event.preventDefault();
         setCollapsed(false);
         setPendingSearchFocus(true);
+      } else if ((event.key === 'r' || event.key === 'R') && hasActiveModel) {
+        event.preventDefault();
+        setResetViewNonce((prev) => prev + 1);
       } else if (event.key === 'Escape') {
         setSelectedPieceId(null);
       }
@@ -67,7 +124,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [hasActiveModel]);
 
   return (
     <div className={styles.shell}>
@@ -86,7 +143,16 @@ export function App() {
         onGroupByChange={setGroupBy}
         onQueryChange={setQuery}
       />
-      <main className={styles.viewport} aria-label="3D viewport placeholder" />
+      <main className={styles.viewport}>
+        <PieceViewer
+          piece={selectedPiece}
+          modeledPieces={modeledPieces}
+          zoneLabel={selectedZoneLabel}
+          layerLabel={selectedLayerLabel}
+          resetViewNonce={resetViewNonce}
+          onSelectPiece={setSelectedPieceId}
+        />
+      </main>
     </div>
   );
 }

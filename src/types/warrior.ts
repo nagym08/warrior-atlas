@@ -33,6 +33,11 @@ export interface WarriorModel {
   posterUrl: string;
 }
 
+export interface PieceModel {
+  url: string;
+  sizeBytes?: number;
+}
+
 export interface WarriorZone {
   id: string;
   label: string;
@@ -99,6 +104,7 @@ export interface Piece {
   zoneIds: readonly [string, ...string[]];
   layerId: string;
   meshNames: string[];
+  model?: PieceModel;
   coveredBy?: string[];
   poses: PiecePoses;
   summary: string;

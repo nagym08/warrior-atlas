@@ -67,6 +67,10 @@ export const KNIGHT_ENGLAND_1217: Warrior = {
       zoneIds: ['head'],
       layerId: 'outer',
       meshNames: ['eq_great_helm'],
+      model: {
+        url: '/models/great_helm.glb',
+        sizeBytes: 2_186_764,
+      },
       poses: {
         exploded: { position: [0.55, 0.35, 0.15] },
         inspect: { position: [0.6, 0.05, 0.3] },
