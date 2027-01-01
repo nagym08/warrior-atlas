@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from '@/App.module.css';
 import { EquipmentRail } from '@/components/EquipmentRail/EquipmentRail';
 import { PieceViewer } from '@/components/PieceViewer/PieceViewer';
@@ -63,6 +63,13 @@ export function App() {
   }, [selectedPiece]);
 
   const hasActiveModel = Boolean(selectedPiece?.model);
+
+  const handleSelectPiece = useCallback((pieceId: string) => {
+    setSelectedPieceId(pieceId);
+    if (isCompactViewport()) {
+      setCollapsed(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -129,6 +136,7 @@ export function App() {
   return (
     <div className={styles.shell}>
       <EquipmentRail
+        className={styles.rail}
         warrior={KNIGHT_ENGLAND_1217}
         selectedPieceId={selectedPieceId}
         hoveredPieceId={hoveredPieceId}
@@ -137,7 +145,7 @@ export function App() {
         groupBy={groupBy}
         query={query}
         searchInputRef={searchInputRef}
-        onSelectPiece={setSelectedPieceId}
+        onSelectPiece={handleSelectPiece}
         onHoverPiece={setHoveredPieceId}
         onToggleCollapse={() => setCollapsed((prev) => !prev)}
         onGroupByChange={setGroupBy}
@@ -150,7 +158,7 @@ export function App() {
           zoneLabel={selectedZoneLabel}
           layerLabel={selectedLayerLabel}
           resetViewNonce={resetViewNonce}
-          onSelectPiece={setSelectedPieceId}
+          onSelectPiece={handleSelectPiece}
         />
       </main>
     </div>

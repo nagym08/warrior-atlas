@@ -4,7 +4,11 @@ import { KNIGHT_ENGLAND_1217 } from '@/data/knight-england-1217';
 import { PieceViewer } from './PieceViewer';
 
 const greatHelm = KNIGHT_ENGLAND_1217.pieces[0];
-const mailHauberk = KNIGHT_ENGLAND_1217.pieces[4];
+const surcoat = KNIGHT_ENGLAND_1217.pieces[3];
+const unmodeledHauberk = {
+  ...KNIGHT_ENGLAND_1217.pieces[4],
+  model: undefined,
+};
 const modeledPieces = KNIGHT_ENGLAND_1217.pieces.filter((piece) =>
   Boolean(piece.model),
 );
@@ -54,7 +58,7 @@ export const EmptyPrompt: Story = {
 
 export const ComingSoon: Story = {
   args: {
-    piece: mailHauberk,
+    piece: unmodeledHauberk,
     zoneLabel: 'Torso',
     layerLabel: 'Middle',
   },
@@ -163,5 +167,37 @@ export const GreatHelmReducedMotion: Story = {
     await userEvent.keyboard('R');
     expect(args.onViewAction).toHaveBeenCalledWith('reset');
     expect(canvas.getByRole('status')).toHaveTextContent('View reset');
+  },
+};
+
+export const SurcoatStudio: Story = {
+  args: {
+    piece: surcoat,
+    zoneLabel: 'Torso',
+    layerLabel: 'Outer',
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const stage = canvas.queryByRole('button', {
+      name: /3D view of Surcoat/i,
+    });
+
+    if (!stage) {
+      expect(
+        canvas.getByText(/WebGL 2 is unavailable in this environment/i),
+      ).toBeInTheDocument();
+      return;
+    }
+
+    await waitFor(
+      () => {
+        expect(canvas.queryByTestId('piece-loading')).not.toBeInTheDocument();
+      },
+      { timeout: 10000 },
+    );
+
+    stage.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(args.onViewAction).toHaveBeenCalledWith('orbit-right');
   },
 };

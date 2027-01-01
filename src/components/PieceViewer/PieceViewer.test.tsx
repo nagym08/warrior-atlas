@@ -73,7 +73,9 @@ vi.mock('./PieceScene', () => ({
 }));
 
 const greatHelm = KNIGHT_ENGLAND_1217.pieces[0];
+const surcoat = KNIGHT_ENGLAND_1217.pieces[3];
 const mailHauberk = KNIGHT_ENGLAND_1217.pieces[4];
+const unmodeledHauberk = { ...mailHauberk, model: undefined };
 const modeledPieces = KNIGHT_ENGLAND_1217.pieces.filter((piece) =>
   Boolean(piece.model),
 );
@@ -119,6 +121,19 @@ describe('cameraRig math utilities', () => {
     expect(largeLandscape).toBeCloseTo(smallLandscape * 2, 4);
     expect(smallPortrait).toBeGreaterThan(smallLandscape);
     expect(ultraNarrow).toBeGreaterThan(smallPortrait * 2);
+
+    const tallPortraitIsotropic = computeFramedCameraDistance(
+      0.63,
+      35,
+      390 / 844,
+    );
+    const tallPortraitCylindrical = computeFramedCameraDistance(
+      0.63,
+      35,
+      390 / 844,
+      0.32,
+    );
+    expect(tallPortraitCylindrical).toBeLessThan(tallPortraitIsotropic * 0.65);
   });
 
   it('preserves zoom-in and zoom-out headroom on both desktop landscape and mobile portrait viewports', () => {
@@ -262,6 +277,7 @@ describe('PieceViewer component', () => {
     expect(
       screen.getByRole('heading', { name: 'Select a piece to inspect' }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Inspect Great helm' }),
@@ -272,7 +288,7 @@ describe('PieceViewer component', () => {
   it('renders a coming-soon notice for unmodeled pieces', () => {
     render(
       <PieceViewer
-        piece={mailHauberk}
+        piece={unmodeledHauberk}
         modeledPieces={modeledPieces}
         zoneLabel="Torso"
         layerLabel="Middle"
@@ -305,7 +321,7 @@ describe('PieceViewer component', () => {
     const stage = screen.getByRole('button', {
       name: /3D view of Great helm/i,
     });
-    stage.focus();
+    await userEvent.click(screen.getByTestId('mock-canvas'));
     expect(stage).toHaveFocus();
 
     await userEvent.keyboard('{ArrowLeft}{ArrowUp}+-r');
@@ -471,7 +487,7 @@ describe('PieceViewer component', () => {
 
     rerender(
       <PieceViewer
-        piece={mailHauberk}
+        piece={unmodeledHauberk}
         modeledPieces={modeledPieces}
         zoneLabel="Torso"
         layerLabel="Middle"
@@ -549,5 +565,31 @@ describe('PieceViewer component', () => {
     } finally {
       consoleSpy.mockRestore();
     }
+  });
+
+  it('registers valid <5 MB GLB models for all 10 c. 1217 knight pieces and switches cleanly between modeled pieces', () => {
+    expect(KNIGHT_ENGLAND_1217.pieces).toHaveLength(10);
+    for (const knightPiece of KNIGHT_ENGLAND_1217.pieces) {
+      expect(knightPiece.model?.url).toMatch(/^\/models\/[a-z_]+\.glb$/);
+      expect(knightPiece.model?.sizeBytes).toBeGreaterThan(100_000);
+      expect(knightPiece.model?.sizeBytes).toBeLessThan(5 * 1024 * 1024);
+    }
+
+    const { rerender } = render(
+      <PieceViewer piece={greatHelm} webglSupported={true} />,
+    );
+    expect(
+      screen.getByRole('button', { name: /3D view of Great helm/i }),
+    ).toBeInTheDocument();
+
+    rerender(<PieceViewer piece={surcoat} webglSupported={true} />);
+    expect(
+      screen.getByRole('button', { name: /3D view of Surcoat/i }),
+    ).toBeInTheDocument();
+
+    rerender(<PieceViewer piece={mailHauberk} webglSupported={true} />);
+    expect(
+      screen.getByRole('button', { name: /3D view of Mail hauberk/i }),
+    ).toBeInTheDocument();
   });
 });

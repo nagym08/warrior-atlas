@@ -18,6 +18,8 @@
     "test:browser": "node scripts/browser-qa.mjs",
     "test:app": "node scripts/app-qa.mjs",
     "qa:packet": "node scripts/browser-qa.mjs --capture && node scripts/app-qa.mjs --capture",
+    "models:pull": "node scripts/pull-models.mjs",
+    "models:manifest": "node scripts/update-models-manifest.mjs",
     "review:api": "node tools/review/run-review.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

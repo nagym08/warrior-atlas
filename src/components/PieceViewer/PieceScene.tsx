@@ -142,6 +142,10 @@ function LoadedPieceModel({
     const measuredBounds: PieceBounds = {
       center: [center.x, center.y, center.z],
       radius: Math.max(sphere.radius, 0.05),
+      horizontalRadius: Math.max(
+        Math.hypot(size.x * 0.5, size.z * 0.5),
+        0.05,
+      ),
       height: Math.max(size.y, 0.1),
     };
 
@@ -195,8 +199,9 @@ function StudioCameraRig({
 
   const limits = useMemo(() => {
     const radius = bounds?.radius ?? 0.2;
-    return computeCameraLimits(radius, fov, aspect);
-  }, [aspect, bounds?.radius, fov]);
+    const horizontalRadius = bounds?.horizontalRadius ?? radius;
+    return computeCameraLimits(radius, fov, aspect, horizontalRadius);
+  }, [aspect, bounds?.horizontalRadius, bounds?.radius, fov]);
 
   useEffect(() => {
     if (!bounds) {

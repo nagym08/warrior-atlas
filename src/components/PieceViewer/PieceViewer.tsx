@@ -315,9 +315,16 @@ function ActivePieceStage({
     }
   };
 
+  const handleStagePointerUp = useCallback(() => {
+    if (canInteractWithScene) {
+      keyboardTargetRef.current?.focus({ preventScroll: true });
+    }
+  }, [canInteractWithScene]);
+
   return (
     <div
       className={`${styles.stage} ${canInteractWithScene ? styles.stageInteractive : ''}`}
+      onPointerUp={handleStagePointerUp}
     >
       {canInteractWithScene && (
         <button
@@ -513,22 +520,21 @@ export function PieceViewer({
           <h2 className={styles.title}>Select a piece to inspect</h2>
           <p className={styles.body}>
             {primaryModeled
-              ? `Select ${primaryModeled.name} from the equipment list to inspect the 3D model.`
+              ? modeledPieces.length === 1
+                ? `Select ${primaryModeled.name} from the equipment list to inspect the 3D model.`
+                : `Choose a modelled piece from the equipment list to inspect it in 3D, or start with ${primaryModeled.name}.`
               : 'Select an item from the equipment list to inspect it in 3D.'}
           </p>
-          {onSelectPiece && modeledPieces.length > 0 && (
+          {onSelectPiece && primaryModeled && (
             <div className={styles.actions}>
-              {modeledPieces.map((availablePiece, idx) => (
-                <button
-                  key={availablePiece.id}
-                  ref={idx === 0 ? primaryActionRef : undefined}
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => onSelectPiece(availablePiece.id)}
-                >
-                  Inspect {availablePiece.name}
-                </button>
-              ))}
+              <button
+                ref={primaryActionRef}
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => onSelectPiece(primaryModeled.id)}
+              >
+                Inspect {primaryModeled.name}
+              </button>
             </div>
           )}
         </div>
@@ -543,6 +549,8 @@ export function PieceViewer({
     ].filter(Boolean);
     const eyebrowText =
       eyebrowParts.length > 0 ? eyebrowParts.join(' · ') : '3D Studio';
+
+    const primaryModeled = modeledPieces[0];
 
     return (
       <section
@@ -562,19 +570,16 @@ export function PieceViewer({
             3D model coming soon for {piece.name}. Choose a modelled piece from
             the equipment list to inspect it in 3D.
           </p>
-          {onSelectPiece && modeledPieces.length > 0 && (
+          {onSelectPiece && primaryModeled && (
             <div className={styles.actions}>
-              {modeledPieces.map((availablePiece, idx) => (
-                <button
-                  key={availablePiece.id}
-                  ref={idx === 0 ? primaryActionRef : undefined}
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => onSelectPiece(availablePiece.id)}
-                >
-                  Inspect {availablePiece.name}
-                </button>
-              ))}
+              <button
+                ref={primaryActionRef}
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => onSelectPiece(primaryModeled.id)}
+              >
+                Inspect {primaryModeled.name}
+              </button>
             </div>
           )}
         </div>

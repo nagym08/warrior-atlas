@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "eq_arming_cap",
+      "file": "arming_cap.glb",
+      "sizeBytes": 2566996,
+      "sha256": "7b2235f120784c66b4e9ee10ec79698f3e026a281cd7c78609e1888df5af3210"
+    },
+    {
+      "id": "eq_gambeson",
+      "file": "gambeson.glb",
+      "sizeBytes": 3749172,
+      "sha256": "aaae01734d6f6c116add89a6a226b96a440ce78b1a54f9c55c84adaaa808ef88"
+    },
+    {
+      "id": "eq_great_helm",
+      "file": "great_helm.glb",
+      "sizeBytes": 2186764,
+      "sha256": "bf2766bb4d1d9317c0dddc1f8231bd9394ff7a83fa15959938a6161cc264cdc4"
+    },
+    {
+      "id": "eq_hose_padding",
+      "file": "hose_padding.glb",
+      "sizeBytes": 3670672,
+      "sha256": "b15189c62a45ee050a81eb42b2018164187ad7fe9f848747304ed912a98bcc4f"
+    },
+    {
+      "id": "eq_mail_chausses",
+      "file": "mail_chausses.glb",
+      "sizeBytes": 4009084,
+      "sha256": "ef41038b47ac20f9bb23ced223cb75c1deede7f05911bff130a04b2469c1789a"
+    },
+    {
+      "id": "eq_mail_coif",
+      "file": "mail_coif.glb",
+      "sizeBytes": 3758584,
+      "sha256": "974ca7cd953db2120d167c4619563fc4072f225b1847ba8b7435a67b853770a0"
+    },
+    {
+      "id": "eq_mail_hauberk",
+      "file": "mail_hauberk.glb",
+      "sizeBytes": 4434264,
+      "sha256": "2bde1a4b5bedfcd70510cbf51602724ed77f28329ae8be051a98f1eb73985bab"
+    },
+    {
+      "id": "eq_shield",
+      "file": "shield.glb",
+      "sizeBytes": 2030996,
+      "sha256": "5be4c4370b25600ada74f8165e19dcbe57b376ccb47c399be09eecaaaa3eab26"
+    },
+    {
+      "id": "eq_surcoat",
+      "file": "surcoat.glb",
+      "sizeBytes": 2942764,
+      "sha256": "8c37bd262c44813c085f5781b086a46d814099ecf1bceae21680718d887d7356"
+    },
+    {
+      "id": "eq_sword_belt",
+      "file": "sword_belt.glb",
+      "sizeBytes": 2762912,
+      "sha256": "4a47895b9adfed9cdc09dd647c86c17c556585479bdb648f608f6f534ff79256"
+    }
+  ]
+}

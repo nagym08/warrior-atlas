@@ -11,7 +11,25 @@
   );
 }
 
+.rail {
+  flex: none;
+}
+
 .viewport {
   flex: 1;
   min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    position: relative;
+    padding-left: var(--rail-width-collapsed);
+  }
+
+  .rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    box-shadow: var(--shadow-floating);
+  }
 }

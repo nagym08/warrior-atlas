@@ -189,7 +189,7 @@ describe('App global keyboard shortcuts and selection state', () => {
     expect(restoredGambeson).toHaveAttribute('aria-selected', 'false');
   });
 
-  it('shows the empty studio prompt initially, opens the 3D viewer for Great helm, shows coming soon for unmodeled pieces, preserves focus on Escape, and handles global R reset', async () => {
+  it('shows the empty studio prompt initially, switches cleanly between modeled 3D pieces, preserves focus on Escape, and handles global R reset', async () => {
     render(<App />);
 
     expect(
@@ -201,7 +201,7 @@ describe('App global keyboard shortcuts and selection state', () => {
     });
     await userEvent.click(hauberk);
     expect(
-      screen.getByText(/3D model coming soon for Mail hauberk/i),
+      screen.getByRole('button', { name: /3D view of Mail hauberk/i }),
     ).toBeInTheDocument();
 
     const helm = screen.getByRole('treeitem', {
